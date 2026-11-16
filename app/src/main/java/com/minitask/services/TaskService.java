@@ -119,6 +119,16 @@ public class TaskService {
         return taskRepository.updateTask(taskId, title, notes, parentId, dueDate, null);
     }
 
+    /** Saves the task detail form; null or empty optional fields are cleared. */
+    @Nullable
+    public Task updateTaskDetails(int taskId, @NonNull String title,
+                                  @Nullable String notes, @Nullable String dueDate) {
+        if (title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Task title cannot be empty");
+        }
+        return taskRepository.updateTaskDetails(taskId, title.trim(), notes, dueDate);
+    }
+
     /**
      * Sets the completion status of a task.
      * Completion is task-scoped and does not affect subtasks or parents.

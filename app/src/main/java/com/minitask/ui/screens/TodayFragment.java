@@ -29,9 +29,6 @@ public class TodayFragment extends BaseTaskListFragment {
 
     @Override
     protected void onCreateAction() {
-        showTitleInputDialog(R.string.action_add_task, title -> {
-            dailyPlanService.createTaskForDate(title, dailyPlanService.getTodayDate(), null, null);
-            loadTasks();
-        });
+        showDailyTaskOptions(dailyPlanService.getTodayDate());
     }
 }

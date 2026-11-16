@@ -17,6 +17,12 @@
     <!-- Actions -->
     <string name="action_add_task">Add task</string>
     <string name="action_add_existing">Add existing</string>
+    <string name="action_set_deadline">Set</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_add_to_today">Add to Today</string>
+    <string name="action_add_to_tomorrow">Add to Tomorrow</string>
+    <string name="action_remove_from_today">Remove from Today</string>
+    <string name="action_remove_from_tomorrow">Remove from Tomorrow</string>
     <string name="action_add_subtask">Add subtask</string>
     <string name="action_remove_from_plan">Remove from plan</string>
     <string name="action_edit">Edit</string>
@@ -37,6 +43,15 @@
     <!-- Empty states -->
     <string name="empty_tasks">No tasks here yet</string>
     <string name="empty_completed">No completed tasks</string>
+    <string name="no_tasks_to_add">No unassigned tasks available</string>
+    <string name="no_deadline">No deadline</string>
+    <string name="task_saved">Task saved</string>
+    <string name="task_added_to_plan">Added to daily plan</string>
+    <string name="task_already_in_plan">Already in this daily plan</string>
+    <string name="task_removed_from_plan">Removed from daily plan</string>
+    <string name="task_not_in_plan">Task is not in this daily plan</string>
+    <string name="section_subtasks">Subtasks</string>
+    <string name="section_add_to_plan">Daily planning</string>
 
     <!-- Theme -->
     <string name="theme_light">Light</string>

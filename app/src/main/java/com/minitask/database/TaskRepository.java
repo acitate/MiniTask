@@ -220,6 +220,30 @@ public class TaskRepository {
         }
     }
 
+    /** Updates editable detail fields, where null notes/deadline clears the value. */
+    @Nullable
+    public Task updateTaskDetails(int taskId, @NonNull String title,
+                                  @Nullable String notes, @Nullable String dueDate) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(DatabaseHelper.COLUMN_TITLE, title);
+        if (notes == null || notes.isEmpty()) {
+            values.putNull(DatabaseHelper.COLUMN_NOTES);
+        } else {
+            values.put(DatabaseHelper.COLUMN_NOTES, notes);
+        }
+        if (dueDate == null) {
+            values.putNull(DatabaseHelper.COLUMN_DUE_DATE);
+        } else {
+            values.put(DatabaseHelper.COLUMN_DUE_DATE, dueDate);
+        }
+        values.put(DatabaseHelper.COLUMN_UPDATED_AT, dateFormat.format(new Date()));
+        int changed = db.update(DatabaseHelper.TABLE_TASKS, values,
+                DatabaseHelper.COLUMN_TASK_ID + " = ?",
+                new String[]{String.valueOf(taskId)});
+        return changed == 0 ? null : getTaskById(taskId);
+    }
+
     /**
      * Deletes a task and its associated daily plan items.
      * 

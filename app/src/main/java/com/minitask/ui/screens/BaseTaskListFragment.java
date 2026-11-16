@@ -149,7 +149,10 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
 
     @Override
     public void onTaskClicked(Task task) {
-        // Task details screen wired in Phase 4
+        android.content.Intent intent = new android.content.Intent(
+                requireContext(), com.minitask.ui.TaskDetailsActivity.class);
+        intent.putExtra(com.minitask.ui.TaskDetailsActivity.EXTRA_TASK_ID, task.getId());
+        startActivity(intent);
     }
 
     @Override
@@ -185,6 +188,42 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         });
         builder.setNegativeButton(R.string.action_cancel, null);
         builder.show();
+    }
+
+    protected void showDailyTaskOptions(String date) {
+        new android.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.action_add_task)
+                .setItems(new CharSequence[]{getString(R.string.action_add_task),
+                        getString(R.string.action_add_existing)}, (dialog, choice) -> {
+                    if (choice == 0) {
+                        showTitleInputDialog(R.string.action_add_task, title -> {
+                            dailyPlanService.createTaskForDate(title, date, null, null);
+                            loadTasks();
+                        });
+                    } else {
+                        showExistingTaskPicker(date);
+                    }
+                }).show();
+    }
+
+    private void showExistingTaskPicker(String date) {
+        List<Task> available = new ArrayList<>();
+        for (Task task : taskService.getAllTasks()) {
+            if (!dailyPlanService.isTaskAssignedToDate(task.getId(), date)) available.add(task);
+        }
+        if (available.isEmpty()) {
+            android.widget.Toast.makeText(requireContext(), R.string.no_tasks_to_add,
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        CharSequence[] labels = new CharSequence[available.size()];
+        for (int i = 0; i < available.size(); i++) labels[i] = available.get(i).getTitle();
+        new android.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.action_add_existing)
+                .setItems(labels, (dialog, index) -> {
+                    dailyPlanService.addExistingTask(available.get(index).getId(), date);
+                    loadTasks();
+                }).show();
     }
 
     protected interface OnTitleSubmittedListener {

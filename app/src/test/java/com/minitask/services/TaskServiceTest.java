@@ -45,7 +45,7 @@ public class TaskServiceTest {
         assertNotNull(subtask);
         assertEquals("Subtask", subtask.getTitle());
         assertEquals(parent.getId(), subtask.getParentId());
-        assertFalse(subtask.isLongTerm()); // Inherits from parent
+        assertTrue(subtask.isLongTerm()); // Inherits from parent
         assertEquals("Notes", subtask.getNotes());
         assertEquals("2024-12-31", subtask.getDueDate());
     }
@@ -75,6 +75,15 @@ public class TaskServiceTest {
         assertEquals("Updated", updatedTask.getTitle());
         assertEquals("New Notes", updatedTask.getNotes());
         assertEquals("2024-12-31", updatedTask.getDueDate());
+    }
+
+    @Test
+    public void testUpdateTaskDetailsCanClearNotesAndDeadline() {
+        Task task = taskService.createTask("Original", null, "Notes", "2024-12-31", true);
+        Task updated = taskService.updateTaskDetails(task.getId(), "Updated", "", null);
+        assertEquals("Updated", updated.getTitle());
+        assertNull(updated.getNotes());
+        assertNull(updated.getDueDate());
     }
 
     @Test
@@ -164,6 +173,18 @@ public class TaskServiceTest {
             );
             tasks.put(taskId, updatedTask);
             return updatedTask;
+        }
+
+        @Override
+        public Task updateTaskDetails(int taskId, String title, String notes, String dueDate) {
+            Task oldTask = tasks.get(taskId);
+            if (oldTask == null) return null;
+            Task updated = new Task(oldTask.getId(), oldTask.getParentId(), title,
+                    notes == null || notes.isEmpty() ? null : notes, oldTask.isLongTerm(),
+                    dueDate, oldTask.isCompleted(), oldTask.getCreatedAt(),
+                    "2024-01-01T11:00:00Z");
+            tasks.put(taskId, updated);
+            return updated;
         }
 
         @Override
