@@ -10,6 +10,7 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
+import androidx.annotation.NonNull;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -26,10 +27,13 @@ import com.minitask.ui.screens.TomorrowFragment;
  */
 public class MainActivity extends AppCompatActivity {
 
+    private static final String STATE_SELECTED_DESTINATION = "selected_destination";
+
     private DrawerLayout drawerLayout;
     private ActionBarDrawerToggle drawerToggle;
     private ThemeManager themeManager;
     private RadioGroup themeRadioGroup;
+    private int selectedDestination = R.id.nav_today;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,11 +56,11 @@ public class MainActivity extends AppCompatActivity {
 
         setupDrawerThemeControls();
         configureDrawerWidth();
-        setupBottomNavigation();
-
-        if (savedInstanceState == null) {
-            selectFragment(R.id.nav_today);
+        if (savedInstanceState != null) {
+            selectedDestination = savedInstanceState.getInt(
+                    STATE_SELECTED_DESTINATION, R.id.nav_today);
         }
+        setupBottomNavigation();
     }
 
     private void setupDrawerThemeControls() {
@@ -114,10 +118,11 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
-        bottomNav.setSelectedItemId(R.id.nav_today);
+        bottomNav.setSelectedItemId(selectedDestination);
     }
 
     private void selectFragment(int id) {
+        selectedDestination = id;
         Fragment fragment;
         String tag;
         if (id == R.id.nav_today) {
@@ -144,6 +149,12 @@ public class MainActivity extends AppCompatActivity {
                     : id == R.id.nav_tomorrow ? R.string.nav_tomorrow
                     : id == R.id.nav_long_term ? R.string.nav_long_term : R.string.nav_all);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putInt(STATE_SELECTED_DESTINATION, selectedDestination);
+        super.onSaveInstanceState(outState);
     }
 
     @Override
