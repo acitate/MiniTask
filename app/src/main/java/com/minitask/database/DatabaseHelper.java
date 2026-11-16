@@ -32,7 +32,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Daily plan item table columns
     public static final String COLUMN_ITEM_ID = "id";
-    public static final String COLUMN_TASK_ID = "task_id";
+    public static final String COLUMN_DAILY_TASK_ID = "task_id";
     public static final String COLUMN_PLAN_DATE = "plan_date";
     public static final String COLUMN_POSITION = "position";
 
@@ -80,13 +80,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // Create daily_plan_items table
         db.execSQL("CREATE TABLE " + TABLE_DAILY_PLAN_ITEMS + " (" +
                 COLUMN_ITEM_ID + " INTEGER PRIMARY KEY," +
-                COLUMN_TASK_ID + " INTEGER NOT NULL REFERENCES " + TABLE_TASKS + "(" + COLUMN_TASK_ID + ") ON DELETE CASCADE," +
+                COLUMN_DAILY_TASK_ID + " INTEGER NOT NULL REFERENCES " + TABLE_TASKS + "(" + COLUMN_TASK_ID + ") ON DELETE CASCADE," +
                 COLUMN_PLAN_DATE + " TEXT NOT NULL CHECK (" +
                 "    length(" + COLUMN_PLAN_DATE + ") = 10" +
                 "    AND " + COLUMN_PLAN_DATE + " GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'" +
                 ")," +
                 COLUMN_POSITION + " INTEGER NOT NULL CHECK (" + COLUMN_POSITION + " >= 0)," +
-                "UNIQUE (" + COLUMN_TASK_ID + ", " + COLUMN_PLAN_DATE + ")" +
+                "UNIQUE (" + COLUMN_DAILY_TASK_ID + ", " + COLUMN_PLAN_DATE + ")" +
                 ");");
 
         // Create index for daily_plan_items table

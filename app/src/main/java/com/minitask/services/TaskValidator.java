@@ -3,6 +3,8 @@ package com.minitask.services;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.minitask.models.Task;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
@@ -105,7 +107,7 @@ public class TaskValidator {
             }
             visited.add(currentId);
             
-            var parent = taskService.getTaskById(currentId);
+            Task parent = taskService.getTaskById(currentId);
             currentId = parent != null ? parent.getParentId() : null;
         }
 

@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.minitask.R;
 import com.minitask.models.Task;
 import com.minitask.services.TaskService;
 

@@ -81,11 +81,11 @@ public class MainActivity extends AppCompatActivity {
         }
         themeRadioGroup.check(checkedId);
 
-        themeRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+        themeRadioGroup.setOnCheckedChangeListener((group, selectedThemeId) -> {
             String newMode;
-            if (checkedId == R.id.theme_option_light) {
+            if (selectedThemeId == R.id.theme_option_light) {
                 newMode = ThemePreferences.MODE_LIGHT;
-            } else if (checkedId == R.id.theme_option_dark) {
+            } else if (selectedThemeId == R.id.theme_option_dark) {
                 newMode = ThemePreferences.MODE_DARK;
             } else {
                 newMode = ThemePreferences.MODE_SYSTEM;

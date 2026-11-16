@@ -66,7 +66,7 @@ public class DailyPlanRepository {
         }
 
         ContentValues values = new ContentValues();
-        values.put(DatabaseHelper.COLUMN_TASK_ID, taskId);
+        values.put(DatabaseHelper.COLUMN_DAILY_TASK_ID, taskId);
         values.put(DatabaseHelper.COLUMN_PLAN_DATE, planDate);
         values.put(DatabaseHelper.COLUMN_POSITION, position);
 
@@ -139,7 +139,7 @@ public class DailyPlanRepository {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int rowsAffected = db.delete(
                 DatabaseHelper.TABLE_DAILY_PLAN_ITEMS,
-                DatabaseHelper.COLUMN_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
+                DatabaseHelper.COLUMN_DAILY_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
                 new String[]{String.valueOf(taskId), planDate}
         );
         return rowsAffected > 0;
@@ -176,7 +176,7 @@ public class DailyPlanRepository {
                 db.update(
                         DatabaseHelper.TABLE_DAILY_PLAN_ITEMS,
                         values,
-                        DatabaseHelper.COLUMN_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
+                        DatabaseHelper.COLUMN_DAILY_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
                         new String[]{String.valueOf(taskIds.get(i)), planDate}
                 );
             }
@@ -200,7 +200,7 @@ public class DailyPlanRepository {
         Cursor cursor = db.query(
                 DatabaseHelper.TABLE_DAILY_PLAN_ITEMS,
                 new String[]{DatabaseHelper.COLUMN_ITEM_ID},
-                DatabaseHelper.COLUMN_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
+                DatabaseHelper.COLUMN_DAILY_TASK_ID + " = ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " = ?",
                 new String[]{String.valueOf(taskId), planDate},
                 null,
                 null,
@@ -247,7 +247,7 @@ public class DailyPlanRepository {
     @NonNull
     private DailyPlanItem dailyPlanItemFromCursor(@NonNull Cursor cursor) {
         int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_ID));
-        int taskId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_TASK_ID));
+        int taskId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_DAILY_TASK_ID));
         String planDate = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAN_DATE));
         int position = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_POSITION));
 
