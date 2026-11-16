@@ -1,0 +1,179 @@
+package com.minitask.services;
+
+import static org.junit.Assert.*;
+
+import com.minitask.models.Task;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.List;
+
+public class TaskServiceTest {
+
+    private MockTaskRepository mockTaskRepository;
+    private TaskService taskService;
+
+    @Before
+    public void setUp() {
+        mockTaskRepository = new MockTaskRepository();
+        taskService = new TaskService(mockTaskRepository);
+    }
+
+    @Test
+    public void testCreateTaskWithValidTitle() {
+        Task task = taskService.createTask("Test Task", null, null, null, true);
+        assertNotNull(task);
+        assertEquals("Test Task", task.getTitle());
+        assertTrue(task.isLongTerm());
+        assertFalse(task.isCompleted());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateTaskWithEmptyTitle() {
+        taskService.createTask("", null, null, null, true);
+    }
+
+    @Test
+    public void testCreateSubtask() {
+        // First create a parent task
+        Task parent = taskService.createTask("Parent", null, null, null, true);
+        
+        // Create a subtask
+        Task subtask = taskService.createSubtask(parent.getId(), "Subtask", "Notes", "2024-12-31");
+        
+        assertNotNull(subtask);
+        assertEquals("Subtask", subtask.getTitle());
+        assertEquals(parent.getId(), subtask.getParentId());
+        assertFalse(subtask.isLongTerm()); // Inherits from parent
+        assertEquals("Notes", subtask.getNotes());
+        assertEquals("2024-12-31", subtask.getDueDate());
+    }
+
+    @Test
+    public void testSetTaskCompleted() {
+        Task task = taskService.createTask("Test", null, null, null, true);
+        assertFalse(task.isCompleted());
+        
+        Task updatedTask = taskService.setTaskCompleted(task.getId(), true);
+        assertTrue(updatedTask.isCompleted());
+    }
+
+    @Test
+    public void testUpdateTask() {
+        Task task = taskService.createTask("Original", null, null, null, true);
+        
+        Task updatedTask = taskService.updateTask(
+            task.getId(),
+            "Updated",
+            "New Notes",
+            "2024-12-31",
+            null
+        );
+        
+        assertNotNull(updatedTask);
+        assertEquals("Updated", updatedTask.getTitle());
+        assertEquals("New Notes", updatedTask.getNotes());
+        assertEquals("2024-12-31", updatedTask.getDueDate());
+    }
+
+    @Test
+    public void testGetChildTasks() {
+        Task parent = taskService.createTask("Parent", null, null, null, true);
+        Task child1 = taskService.createSubtask(parent.getId(), "Child1", null, null);
+        Task child2 = taskService.createSubtask(parent.getId(), "Child2", null, null);
+        
+        List<Task> children = taskService.getChildTasks(parent.getId());
+        assertEquals(2, children.size());
+        assertTrue(children.contains(child1));
+        assertTrue(children.contains(child2));
+    }
+
+    @Test
+    public void testGetDescendantTaskIds() {
+        Task root = taskService.createTask("Root", null, null, null, true);
+        Task child = taskService.createSubtask(root.getId(), "Child", null, null);
+        Task grandchild = taskService.createSubtask(child.getId(), "Grandchild", null, null);
+        
+        List<Integer> descendants = taskService.getDescendantTaskIds(root.getId());
+        assertEquals(2, descendants.size());
+        assertTrue(descendants.contains(child.getId()));
+        assertTrue(descendants.contains(grandchild.getId()));
+    }
+
+    // Mock implementation for testing
+    private static class MockTaskRepository extends com.minitask.database.TaskRepository {
+        private final java.util.Map<Integer, Task> tasks = new java.util.HashMap<>();
+        private int nextId = 1;
+
+        public MockTaskRepository() {
+            super(null); // Not used in tests
+        }
+
+        @Override
+        public Task createTask(String title, Integer parentId, String notes,
+                              String dueDate, boolean isLongTerm, boolean isCompleted) {
+            Task task = new Task(
+                nextId++,
+                parentId,
+                title,
+                notes,
+                isLongTerm,
+                dueDate,
+                isCompleted,
+                "2024-01-01T10:00:00Z",
+                "2024-01-01T10:00:00Z"
+            );
+            tasks.put(task.getId(), task);
+            return task;
+        }
+
+        @Override
+        public Task getTaskById(int taskId) {
+            return tasks.get(taskId);
+        }
+
+        @Override
+        public List<Task> getChildTasks(int parentId) {
+            List<Task> children = new java.util.ArrayList<>();
+            for (Task task : tasks.values()) {
+                if (task.getParentId() != null && task.getParentId() == parentId) {
+                    children.add(task);
+                }
+            }
+            return children;
+        }
+
+        @Override
+        public Task updateTask(int taskId, String title, String notes,
+                              Integer parentId, String dueDate, Boolean isCompleted) {
+            Task oldTask = tasks.get(taskId);
+            if (oldTask == null) {
+                return null;
+            }
+            Task updatedTask = new Task(
+                oldTask.getId(),
+                parentId != null ? parentId : oldTask.getParentId(),
+                title != null ? title : oldTask.getTitle(),
+                notes != null ? notes : oldTask.getNotes(),
+                oldTask.isLongTerm(),
+                dueDate != null ? dueDate : oldTask.getDueDate(),
+                isCompleted != null ? isCompleted : oldTask.isCompleted(),
+                oldTask.getCreatedAt(),
+                "2024-01-01T11:00:00Z"
+            );
+            tasks.put(taskId, updatedTask);
+            return updatedTask;
+        }
+
+        @Override
+        public Task setTaskCompleted(int taskId, boolean completed) {
+            return updateTask(taskId, null, null, null, null, completed);
+        }
+
+        @Override
+        public boolean deleteTask(int taskId) {
+            return tasks.remove(taskId) != null;
+        }
+    }
+}
