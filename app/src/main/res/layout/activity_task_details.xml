@@ -59,11 +59,13 @@
                 android:textColor="?attr/colorOnSurface" />
             <Button
                 android:id="@+id/details_deadline"
+                style="@style/Widget.MiniTask.TaskEditButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_set_deadline" />
             <Button
                 android:id="@+id/details_clear_deadline"
+                style="@style/Widget.MiniTask.TaskEditButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_clear" />
@@ -71,6 +73,7 @@
 
         <Button
             android:id="@+id/details_save"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -78,11 +81,13 @@
 
         <Button
             android:id="@+id/details_delete"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/action_delete"
-            android:textColor="@color/destructive" />
+            android:backgroundTint="@color/destructive"
+            android:textColor="@color/white" />
 
         <TextView
             android:layout_width="match_parent"
@@ -98,6 +103,7 @@
             android:orientation="vertical" />
         <Button
             android:id="@+id/details_add_subtask"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_add_subtask" />
@@ -111,21 +117,25 @@
             android:textColor="?attr/colorOnSurface" />
         <Button
             android:id="@+id/details_add_today"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_add_to_today" />
         <Button
             android:id="@+id/details_add_tomorrow"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_add_to_tomorrow" />
         <Button
             android:id="@+id/details_remove_today"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_remove_from_today" />
         <Button
             android:id="@+id/details_remove_tomorrow"
+            style="@style/Widget.MiniTask.TaskEditButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/action_remove_from_tomorrow" />

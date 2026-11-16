@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="ShapeAppearance.MiniTask.TaskEditButton" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="Widget.MiniTask.TaskEditButton" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.MiniTask.TaskEditButton</item>
+    </style>
+
     <!-- Base application theme (light by default) -->
     <style name="Theme.MiniTask" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>

@@ -142,14 +142,26 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         holder.itemView.setPadding((int) (paddingDp * density), 0, 0, 0);
 
         holder.title.setText(task.getTitle());
+        // RecyclerView reuses checkboxes. Clear the previous task's listener before
+        // applying this task's state, since setChecked() can invoke that listener.
+        holder.checkbox.setOnCheckedChangeListener(null);
         holder.checkbox.setChecked(task.isCompleted());
 
-        float alpha = task.isCompleted() ? 0.5f : 1.0f;
-        holder.title.setAlpha(alpha);
+        if (task.isCompleted()) {
+            holder.title.setPaintFlags(holder.title.getPaintFlags()
+                    | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+        } else {
+            holder.title.setPaintFlags(holder.title.getPaintFlags()
+                    & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+        }
+        holder.title.setAlpha(task.isCompleted() ? 0.55f : 1.0f);
+        holder.checkbox.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
+        holder.expandIndicator.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
 
         if (task.getDueDate() != null && !task.getDueDate().isEmpty()) {
             holder.dueDate.setVisibility(View.VISIBLE);
             holder.dueDate.setText(task.getDueDate());
+            holder.dueDate.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
         } else {
             holder.dueDate.setVisibility(View.GONE);
         }
@@ -162,7 +174,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             holder.expandIndicator.setVisibility(View.GONE);
         }
 
-        holder.checkbox.setOnCheckedChangeListener(null);
         holder.checkbox.setOnCheckedChangeListener((buttonView, isChecked) ->
                 listener.onTaskChecked(task, isChecked));
 

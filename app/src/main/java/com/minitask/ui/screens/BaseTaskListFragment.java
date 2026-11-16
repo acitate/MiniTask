@@ -167,7 +167,7 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         emptyView.setVisibility(hasAny ? View.GONE : View.VISIBLE);
         boolean showCompleted = hasCompleted && completedExpanded;
         completedRecycler.setVisibility(showCompleted ? View.VISIBLE : View.GONE);
-        completedSeparator.setVisibility(hasAny && hasCompleted ? View.VISIBLE : View.GONE);
+        completedSeparator.setVisibility(hasOpen && hasCompleted ? View.VISIBLE : View.GONE);
         completedHeaderContainer.setVisibility(hasAny && hasCompleted ? View.VISIBLE : View.GONE);
     }
 
