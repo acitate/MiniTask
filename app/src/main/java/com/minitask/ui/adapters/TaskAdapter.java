@@ -1,0 +1,191 @@
+package com.minitask.ui.adapters;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.ImageButton;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.minitask.R;
+import com.minitask.models.Task;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Adapter for displaying tasks in a RecyclerView.
+ * Supports flat lists and hierarchical lists with indentation.
+ */
+public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder> {
+
+    public interface TaskListener {
+        void onTaskClicked(Task task);
+        void onTaskChecked(Task task, boolean isChecked);
+        void onTaskExpandClicked(Task task);
+    }
+
+    private static class TaskItem {
+        final Task task;
+        final int level;
+        final boolean hasChildren;
+        final boolean isExpanded;
+
+        TaskItem(Task task, int level, boolean hasChildren, boolean isExpanded) {
+            this.task = task;
+            this.level = level;
+            this.hasChildren = hasChildren;
+            this.isExpanded = isExpanded;
+        }
+    }
+
+    private final List<TaskItem> items = new ArrayList<>();
+    private final TaskListener listener;
+
+    public TaskAdapter(@NonNull TaskListener listener) {
+        this.listener = listener;
+    }
+
+    /**
+     * Submits a flat list of tasks with no hierarchy.
+     */
+    public void submitFlatList(@NonNull List<Task> tasks) {
+        items.clear();
+        for (Task task : tasks) {
+            items.add(new TaskItem(task, 0, false, false));
+        }
+        notifyDataSetChanged();
+    }
+
+    /**
+     * Submits a hierarchical list. The input must be ordered parent-before-child.
+     * Descendants of collapsed parents are hidden.
+     */
+    public void submitHierarchy(@NonNull List<Task> tasks, @NonNull Set<Integer> expandedIds) {
+        items.clear();
+        Map<Integer, Task> byId = new HashMap<>();
+        Map<Integer, Integer> levelByTaskId = new HashMap<>();
+        Map<Integer, Boolean> hasChildrenByTaskId = new HashMap<>();
+
+        for (Task task : tasks) {
+            byId.put(task.getId(), task);
+        }
+        for (Task task : tasks) {
+            if (task.getParentId() != null) {
+                hasChildrenByTaskId.put(task.getParentId(), true);
+            }
+        }
+        for (Task task : tasks) {
+            levelByTaskId.put(task.getId(), computeLevel(task, byId));
+        }
+
+        // Only include tasks whose ancestors are all expanded
+        for (Task task : tasks) {
+            if (isVisible(task, byId, expandedIds)) {
+                boolean expanded = expandedIds.contains(task.getId());
+                items.add(new TaskItem(task, levelByTaskId.get(task.getId()),
+                        Boolean.TRUE.equals(hasChildrenByTaskId.get(task.getId())), expanded));
+            }
+        }
+        notifyDataSetChanged();
+    }
+
+    private boolean isVisible(Task task, Map<Integer, Task> byId, Set<Integer> expandedIds) {
+        Integer parentId = task.getParentId();
+        Set<Integer> visited = new HashSet<>();
+        while (parentId != null && byId.containsKey(parentId) && !visited.contains(parentId)) {
+            visited.add(parentId);
+            if (!expandedIds.contains(parentId)) {
+                return false;
+            }
+            parentId = byId.get(parentId).getParentId();
+        }
+        return true;
+    }
+
+    private int computeLevel(Task task, Map<Integer, Task> byId) {
+        int level = 0;
+        Integer parentId = task.getParentId();
+        Set<Integer> visited = new HashSet<>();
+        while (parentId != null && byId.containsKey(parentId) && !visited.contains(parentId)) {
+            visited.add(parentId);
+            level++;
+            Task parent = byId.get(parentId);
+            parentId = parent.getParentId();
+        }
+        return level;
+    }
+
+    @NonNull
+    @Override
+    public TaskViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_task, parent, false);
+        return new TaskViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
+        TaskItem item = items.get(position);
+        Task task = item.task;
+
+        int paddingDp = 16 + (item.level * 24);
+        float density = holder.itemView.getResources().getDisplayMetrics().density;
+        holder.itemView.setPadding((int) (paddingDp * density), 0, 0, 0);
+
+        holder.title.setText(task.getTitle());
+        holder.checkbox.setChecked(task.isCompleted());
+
+        float alpha = task.isCompleted() ? 0.5f : 1.0f;
+        holder.title.setAlpha(alpha);
+
+        if (task.getDueDate() != null && !task.getDueDate().isEmpty()) {
+            holder.dueDate.setVisibility(View.VISIBLE);
+            holder.dueDate.setText(task.getDueDate());
+        } else {
+            holder.dueDate.setVisibility(View.GONE);
+        }
+
+        if (item.hasChildren) {
+            holder.expandIndicator.setVisibility(View.VISIBLE);
+            holder.expandIndicator.setImageResource(
+                    item.isExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
+        } else {
+            holder.expandIndicator.setVisibility(View.GONE);
+        }
+
+        holder.checkbox.setOnCheckedChangeListener(null);
+        holder.checkbox.setOnCheckedChangeListener((buttonView, isChecked) ->
+                listener.onTaskChecked(task, isChecked));
+
+        holder.itemView.setOnClickListener(v -> listener.onTaskClicked(task));
+        holder.expandIndicator.setOnClickListener(v -> listener.onTaskExpandClicked(task));
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    static class TaskViewHolder extends RecyclerView.ViewHolder {
+        final CheckBox checkbox;
+        final TextView title;
+        final TextView dueDate;
+        final ImageButton expandIndicator;
+
+        TaskViewHolder(@NonNull View itemView) {
+            super(itemView);
+            checkbox = itemView.findViewById(R.id.task_checkbox);
+            title = itemView.findViewById(R.id.task_title);
+            dueDate = itemView.findViewById(R.id.task_due_date);
+            expandIndicator = itemView.findViewById(R.id.task_expand_indicator);
+        }
+    }
+}

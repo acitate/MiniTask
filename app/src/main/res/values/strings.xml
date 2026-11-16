@@ -1,6 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MiniTask</string>
-    <string name="welcome">Welcome to MiniTask</string>
-    <string name="feature_description">Database and models implemented</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <!-- Bottom navigation destinations -->
+    <string name="nav_today">Today</string>
+    <string name="nav_tomorrow">Tomorrow</string>
+    <string name="nav_long_term">Long-term</string>
+    <string name="nav_all">All</string>
+
+    <!-- Section headers -->
+    <string name="section_open_tasks">Open tasks</string>
+    <string name="section_completed">Completed</string>
+
+    <!-- Actions -->
+    <string name="action_add_task">Add task</string>
+    <string name="action_add_existing">Add existing</string>
+    <string name="action_add_subtask">Add subtask</string>
+    <string name="action_remove_from_plan">Remove from plan</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reopen">Reopen</string>
+    <string name="action_complete">Complete</string>
+
+    <!-- Task fields -->
+    <string name="hint_title">Task title</string>
+    <string name="hint_notes">Notes</string>
+    <string name="hint_due_date">Deadline</string>
+    <string name="label_title">Title</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_deadline">Deadline</string>
+
+    <!-- Empty states -->
+    <string name="empty_tasks">No tasks here yet</string>
+    <string name="empty_completed">No completed tasks</string>
+
+    <!-- Theme -->
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="theme_title">Theme</string>
+
+    <!-- Drawer -->
+    <string name="drawer_header_title">MiniTask</string>
+    <string name="drawer_empty_hint">Navigation options will appear here</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_nav_drawer">Navigation drawer</string>
+    <string name="cd_task_checkbox">Task completion checkbox</string>
+    <string name="cd_expand_subtasks">Expand or collapse subtasks</string>
+
+    <!-- Errors -->
+    <string name="error_title_required">Task title cannot be empty</string>
+    <string name="error_task_not_found">Task not found</string>
 </resources>

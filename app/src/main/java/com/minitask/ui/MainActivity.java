@@ -1,94 +1,157 @@
 package com.minitask.ui;
 
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
+import android.widget.RadioGroup;
+
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.ActionBar;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.minitask.R;
-
-import com.minitask.database.DatabaseHelper;
-import com.minitask.database.DailyPlanRepository;
-import com.minitask.database.TaskRepository;
-import com.minitask.services.DailyPlanService;
-import com.minitask.services.TaskService;
-import com.minitask.models.Task;
-
-import java.util.List;
+import com.minitask.theme.ThemeManager;
+import com.minitask.theme.ThemePreferences;
+import com.minitask.ui.screens.AllTasksFragment;
+import com.minitask.ui.screens.LongTermFragment;
+import com.minitask.ui.screens.TodayFragment;
+import com.minitask.ui.screens.TomorrowFragment;
 
 /**
- * Main activity for MiniTask application.
- * Demonstrates the implemented business logic.
+ * Main activity hosting the four primary views and the navigation drawer.
  */
 public class MainActivity extends AppCompatActivity {
 
-    private TaskService taskService;
-    private DailyPlanService dailyPlanService;
+    private DrawerLayout drawerLayout;
+    private ActionBarDrawerToggle drawerToggle;
+    private ThemeManager themeManager;
+    private RadioGroup themeRadioGroup;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        themeManager = new ThemeManager(this);
+        themeManager.apply();
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        initializeServices();
-        demonstrateBusinessLogic();
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        drawerLayout = findViewById(R.id.drawer_layout);
+        drawerToggle = new ActionBarDrawerToggle(
+                this, drawerLayout, toolbar,
+                R.string.navigation_drawer_open,
+                R.string.navigation_drawer_close);
+        drawerLayout.addDrawerListener(drawerToggle);
+        drawerToggle.syncState();
+
+        setupDrawerThemeControls();
+        configureDrawerWidth();
+        setupBottomNavigation();
+
+        if (savedInstanceState == null) {
+            selectFragment(R.id.nav_today);
+        }
     }
 
-    private void initializeServices() {
-        DatabaseHelper dbHelper = new DatabaseHelper(this);
-        TaskRepository taskRepository = new TaskRepository(dbHelper);
-        DailyPlanRepository dailyPlanRepository = new DailyPlanRepository(dbHelper);
+    private void setupDrawerThemeControls() {
+        themeRadioGroup = findViewById(R.id.theme_radio_group);
+        String mode = themeManager.getMode();
+        int checkedId;
+        switch (mode) {
+            case ThemePreferences.MODE_LIGHT:
+                checkedId = R.id.theme_option_light;
+                break;
+            case ThemePreferences.MODE_DARK:
+                checkedId = R.id.theme_option_dark;
+                break;
+            case ThemePreferences.MODE_SYSTEM:
+            default:
+                checkedId = R.id.theme_option_system;
+                break;
+        }
+        themeRadioGroup.check(checkedId);
 
-        taskService = new TaskService(taskRepository);
-        dailyPlanService = new DailyPlanService(dailyPlanRepository, taskService);
+        themeRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            String newMode;
+            if (checkedId == R.id.theme_option_light) {
+                newMode = ThemePreferences.MODE_LIGHT;
+            } else if (checkedId == R.id.theme_option_dark) {
+                newMode = ThemePreferences.MODE_DARK;
+            } else {
+                newMode = ThemePreferences.MODE_SYSTEM;
+            }
+            themeManager.setMode(newMode);
+            themeManager.apply();
+            recreate();
+        });
     }
 
-    private void demonstrateBusinessLogic() {
-        TextView welcomeText = findViewById(R.id.welcomeText);
-        TextView featureText = findViewById(R.id.featureText);
+    private void configureDrawerWidth() {
+        View drawerContent = findViewById(R.id.drawer_content);
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int screenWidth = metrics.widthPixels;
+        int targetWidth = (int) (screenWidth * 0.82);
+        float maxDp = 320f * metrics.density;
+        int finalWidth = Math.min(targetWidth, (int) maxDp);
+        drawerContent.getLayoutParams().width = finalWidth;
+        drawerContent.requestLayout();
+    }
 
-        StringBuilder result = new StringBuilder();
-        result.append("Phase 2 Complete!\n\n");
-
-        // Create some sample tasks
-        Task task1 = taskService.createTask("Complete MiniTask Android App", null, "Build native Android implementation", null, true);
-        Task task2 = taskService.createTask("Write unit tests", null, "Comprehensive test coverage", null, true);
-        Task subtask1 = taskService.createSubtask(task1.getId(), "Implement database layer", null, null);
-        Task subtask2 = taskService.createSubtask(task1.getId(), "Implement business logic", null, null);
-
-        result.append("Created tasks:\n");
-        result.append("- ").append(task1.getTitle()).append("\n");
-        result.append("- ").append(task2.getTitle()).append("\n");
-        result.append("- Subtasks: ").append(subtask1.getTitle()).append(", ").append(subtask2.getTitle()).append("\n\n");
-
-        // Assign task to today
-        String today = dailyPlanService.getTodayDate();
-        dailyPlanService.addExistingTask(task1.getId(), today);
-        
-        List<Task> todayTasks = dailyPlanService.getTodayTasks();
-        result.append("Today's tasks (").append(today).append("):\n");
-        for (Task task : todayTasks) {
-            result.append("- ").append(task.getTitle());
-            if (task.isCompleted()) {
-                result.append(" [COMPLETED]");
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_today || id == R.id.nav_tomorrow
+                    || id == R.id.nav_long_term || id == R.id.nav_all) {
+                selectFragment(id);
+                return true;
             }
-            result.append("\n");
+            return false;
+        });
+        bottomNav.setSelectedItemId(R.id.nav_today);
+    }
+
+    private void selectFragment(int id) {
+        Fragment fragment;
+        String tag;
+        if (id == R.id.nav_today) {
+            fragment = new TodayFragment();
+            tag = TodayFragment.class.getSimpleName();
+        } else if (id == R.id.nav_tomorrow) {
+            fragment = new TomorrowFragment();
+            tag = TomorrowFragment.class.getSimpleName();
+        } else if (id == R.id.nav_long_term) {
+            fragment = new LongTermFragment();
+            tag = LongTermFragment.class.getSimpleName();
+        } else {
+            fragment = new AllTasksFragment();
+            tag = AllTasksFragment.class.getSimpleName();
         }
-        result.append("\n");
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, fragment, tag)
+                .commit();
 
-        // Complete a task
-        taskService.setTaskCompleted(task2.getId(), true);
-        result.append("Completed task: ").append(task2.getTitle()).append("\n\n");
-
-        // Show long-term tasks
-        List<Task> longTermTasks = taskService.getLongTermTasks();
-        result.append("Long-term tasks:\n");
-        for (Task task : longTermTasks) {
-            result.append("- ").append(task.getTitle());
-            if (task.isCompleted()) {
-                result.append(" [COMPLETED]");
-            }
-            result.append("\n");
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setTitle(id == R.id.nav_today ? R.string.nav_today
+                    : id == R.id.nav_tomorrow ? R.string.nav_tomorrow
+                    : id == R.id.nav_long_term ? R.string.nav_long_term : R.string.nav_all);
         }
+    }
 
-        featureText.setText(result.toString());
+    @Override
+    public void onBackPressed() {
+        if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START);
+        } else {
+            super.onBackPressed();
+        }
     }
 }

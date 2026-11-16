@@ -1,5 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Adwaita-inspired light theme palette -->
+    <color name="window_background_light">#FAFAFA</color>
+    <color name="card_background_light">#FFFFFF</color>
+    <color name="secondary_surface_light">#F0F0F0</color>
+    <color name="primary_text_light">#241F31</color>
+    <color name="secondary_text_light">#77767B</color>
+    <color name="accent_light">#3584E4</color>
+    <color name="destructive_light">#E01B24</color>
+    <color name="success_light">#26A269</color>
+    <color name="separator_light">#E0E0E0</color>
+
+    <!-- Adwaita-inspired dark theme palette -->
+    <color name="window_background_dark">#242424</color>
+    <color name="card_background_dark">#303030</color>
+    <color name="secondary_surface_dark">#383838</color>
+    <color name="primary_text_dark">#FFFFFF</color>
+    <color name="secondary_text_dark">#A0A0A0</color>
+    <color name="accent_dark">#78AEED</color>
+    <color name="destructive_dark">#FF7B63</color>
+    <color name="success_dark">#57E389</color>
+    <color name="separator_dark">#4A4A4A</color>
+
+    <!-- Default (light) aliases -->
+    <color name="window_background">@color/window_background_light</color>
+    <color name="card_background">@color/card_background_light</color>
+    <color name="secondary_surface">@color/secondary_surface_light</color>
+    <color name="primary_text">@color/primary_text_light</color>
+    <color name="secondary_text">@color/secondary_text_light</color>
+    <color name="accent">@color/accent_light</color>
+    <color name="destructive">@color/destructive_light</color>
+    <color name="success">@color/success_light</color>
+    <color name="separator">@color/separator_light</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>
