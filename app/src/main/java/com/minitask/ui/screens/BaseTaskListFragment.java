@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.ItemTouchHelper;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.minitask.R;
@@ -80,6 +81,10 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         completedAdapter = new TaskAdapter(this);
         openRecycler.setAdapter(openAdapter);
         completedRecycler.setAdapter(completedAdapter);
+        if (getDailyPlanDate() != null) {
+            attachReordering(openRecycler, openAdapter);
+            attachReordering(completedRecycler, completedAdapter);
+        }
 
         completedHeaderContainer.setOnClickListener(v -> {
             completedExpanded = !completedExpanded;
@@ -109,6 +114,25 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
      */
     protected boolean supportsHierarchy() {
         return false;
+    }
+
+    @Nullable
+    protected String getDailyPlanDate() { return null; }
+
+    private void attachReordering(RecyclerView recycler, TaskAdapter adapter) {
+        ItemTouchHelper helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView list, @NonNull RecyclerView.ViewHolder from,
+                                  @NonNull RecyclerView.ViewHolder to) {
+                adapter.moveItem(from.getBindingAdapterPosition(), to.getBindingAdapterPosition());
+                return true;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) { }
+        });
+        helper.attachToRecyclerView(recycler);
     }
 
     /**
@@ -172,6 +196,16 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
             expandedIds.add(task.getId());
         }
         loadTasks();
+    }
+
+    @Override
+    public void onTaskOrderChanged() {
+        String date = getDailyPlanDate();
+        if (date == null) return;
+        List<Integer> ids = new ArrayList<>();
+        for (Task task : openAdapter.getTasks()) ids.add(task.getId());
+        for (Task task : completedAdapter.getTasks()) ids.add(task.getId());
+        dailyPlanService.reorderTasksInDate(date, ids);
     }
 
     protected void showTitleInputDialog(int titleRes, OnTitleSubmittedListener listener) {

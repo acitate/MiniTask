@@ -17,6 +17,9 @@ import java.util.List;
 public class TomorrowFragment extends BaseTaskListFragment {
 
     @Override
+    protected String getDailyPlanDate() { return dailyPlanService.getTomorrowDate(); }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
     }

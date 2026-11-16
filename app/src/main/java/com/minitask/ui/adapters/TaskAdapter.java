@@ -30,6 +30,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         void onTaskClicked(Task task);
         void onTaskChecked(Task task, boolean isChecked);
         void onTaskExpandClicked(Task task);
+        void onTaskOrderChanged();
     }
 
     private static class TaskItem {
@@ -172,6 +173,20 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     @Override
     public int getItemCount() {
         return items.size();
+    }
+
+    public void moveItem(int from, int to) {
+        if (from < 0 || to < 0 || from >= items.size() || to >= items.size()) return;
+        TaskItem item = items.remove(from);
+        items.add(to, item);
+        notifyItemMoved(from, to);
+        listener.onTaskOrderChanged();
+    }
+
+    public List<Task> getTasks() {
+        List<Task> tasks = new ArrayList<>();
+        for (TaskItem item : items) tasks.add(item.task);
+        return tasks;
     }
 
     static class TaskViewHolder extends RecyclerView.ViewHolder {
