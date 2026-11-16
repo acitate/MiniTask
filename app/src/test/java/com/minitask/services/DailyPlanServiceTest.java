@@ -134,6 +134,9 @@ public class DailyPlanServiceTest {
         }
 
         @Override
+        public void runInTransaction(Runnable operation) { operation.run(); }
+
+        @Override
         public DailyPlanItem createDailyPlanItem(int taskId, String planDate) {
             List<DailyPlanItem> items = planItemsByDate.computeIfAbsent(planDate, k -> new ArrayList<>());
             int position = items.size();

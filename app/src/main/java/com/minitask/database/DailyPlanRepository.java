@@ -24,6 +24,18 @@ public class DailyPlanRepository {
         this.dbHelper = dbHelper;
     }
 
+    /** Runs a related daily-plan operation atomically using this repository's database. */
+    public void runInTransaction(@NonNull Runnable operation) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            operation.run();
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     /**
      * Creates a new daily plan item (assigns a task to a specific date).
      * 

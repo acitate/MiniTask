@@ -201,6 +201,9 @@ public class TaskIdentityTest {
 
             this.dailyPlanRepository = new DailyPlanRepository(null) {
                 @Override
+                public void runInTransaction(Runnable operation) { operation.run(); }
+
+                @Override
                 public DailyPlanItem createDailyPlanItem(int taskId, String planDate) {
                     java.util.List<DailyPlanItem> items = planItems.computeIfAbsent(planDate, k -> new java.util.ArrayList<>());
                     int position = items.size();

@@ -76,9 +76,13 @@ public class DailyPlanService {
             throw new IllegalArgumentException("Date must be in YYYY-MM-DD format");
         }
 
-        Task task = taskService.createTask(title, null, notes, dueDate, false);
-        dailyPlanRepository.createDailyPlanItem(task.getId(), planDate);
-        return task;
+        Task[] created = new Task[1];
+        dailyPlanRepository.runInTransaction(() -> {
+            Task task = taskService.createTask(title, null, notes, dueDate, false);
+            dailyPlanRepository.createDailyPlanItem(task.getId(), planDate);
+            created[0] = task;
+        });
+        return created[0];
     }
 
     /**
