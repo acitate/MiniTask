@@ -16,7 +16,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorSurface"
+            android:background="@color/header_background"
             android:elevation="0dp"
             app:title="@string/app_name"
             app:titleTextColor="?attr/colorOnSurface"
@@ -33,7 +33,7 @@
             android:id="@+id/bottom_navigation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurface"
+            android:background="@color/header_background"
             app:itemIconTint="@color/bottom_nav_item_tint"
             app:itemTextColor="@color/bottom_nav_item_tint"
             app:labelVisibilityMode="labeled"
@@ -46,7 +46,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="?attr/colorSurface"
+        android:background="@color/drawer_background"
         android:orientation="vertical">
 
         <!-- Header -->
@@ -69,8 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="8dp"
-                android:background="?attr/colorOnSurface"
-                android:alpha="0.12" />
+                android:background="@color/separator" />
         </LinearLayout>
 
         <!-- Empty container reserved for future navigation options -->
@@ -90,8 +89,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="?attr/colorOnSurface"
-                android:alpha="0.12" />
+                android:background="@color/separator" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -101,34 +99,14 @@
                 android:textAppearance="?attr/textAppearanceSubtitle1"
                 android:textColor="?attr/colorOnSurface" />
 
-            <RadioGroup
-                android:id="@+id/theme_radio_group"
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/theme_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical">
-
-                <RadioButton
-                    android:id="@+id/theme_option_system"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/theme_system"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <RadioButton
-                    android:id="@+id/theme_option_light"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/theme_light"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <RadioButton
-                    android:id="@+id/theme_option_dark"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/theme_dark"
-                    android:textColor="?attr/colorOnSurface" />
-            </RadioGroup>
+                android:checked="false"
+                android:text="@string/theme_dark_mode"
+                android:textColor="?attr/colorOnSurface" />
         </LinearLayout>
     </LinearLayout>
 

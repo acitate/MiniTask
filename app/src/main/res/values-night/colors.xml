@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">@color/window_background_dark</color>
+    <color name="content_background">@color/content_background_dark</color>
+    <color name="header_background">@color/header_background_dark</color>
+    <color name="drawer_background">@color/drawer_background_dark</color>
     <color name="card_background">@color/card_background_dark</color>
+    <color name="dialog_background">@color/dialog_background_dark</color>
     <color name="secondary_surface">@color/secondary_surface_dark</color>
     <color name="primary_text">@color/primary_text_dark</color>
     <color name="secondary_text">@color/secondary_text_dark</color>

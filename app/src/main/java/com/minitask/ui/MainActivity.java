@@ -2,7 +2,6 @@ package com.minitask.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.RadioGroup;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +10,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -32,7 +32,6 @@ public class MainActivity extends AppCompatActivity {
     private DrawerLayout drawerLayout;
     private ActionBarDrawerToggle drawerToggle;
     private ThemeManager themeManager;
-    private RadioGroup themeRadioGroup;
     private int selectedDestination = R.id.nav_today;
 
     @Override
@@ -64,32 +63,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupDrawerThemeControls() {
-        themeRadioGroup = findViewById(R.id.theme_radio_group);
+        SwitchCompat themeSwitch = findViewById(R.id.theme_switch);
         String mode = themeManager.getMode();
-        int checkedId;
-        switch (mode) {
-            case ThemePreferences.MODE_LIGHT:
-                checkedId = R.id.theme_option_light;
-                break;
-            case ThemePreferences.MODE_DARK:
-                checkedId = R.id.theme_option_dark;
-                break;
-            case ThemePreferences.MODE_SYSTEM:
-            default:
-                checkedId = R.id.theme_option_system;
-                break;
-        }
-        themeRadioGroup.check(checkedId);
+        boolean systemIsDark = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        themeSwitch.setChecked(ThemePreferences.MODE_DARK.equals(mode)
+                || (ThemePreferences.MODE_SYSTEM.equals(mode) && systemIsDark));
 
-        themeRadioGroup.setOnCheckedChangeListener((group, selectedThemeId) -> {
-            String newMode;
-            if (selectedThemeId == R.id.theme_option_light) {
-                newMode = ThemePreferences.MODE_LIGHT;
-            } else if (selectedThemeId == R.id.theme_option_dark) {
-                newMode = ThemePreferences.MODE_DARK;
-            } else {
-                newMode = ThemePreferences.MODE_SYSTEM;
-            }
+        themeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            String newMode = isChecked
+                    ? ThemePreferences.MODE_DARK : ThemePreferences.MODE_LIGHT;
             themeManager.setMode(newMode);
             themeManager.apply();
             recreate();

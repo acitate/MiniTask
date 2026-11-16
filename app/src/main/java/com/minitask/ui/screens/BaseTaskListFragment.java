@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -180,9 +182,52 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
     }
 
     @Override
-    public void onTaskChecked(Task task, boolean isChecked) {
+    public void onTaskChecked(Task task, boolean isChecked, View taskRow) {
         taskService.setTaskCompleted(task.getId(), isChecked);
-        loadTasks();
+
+        TextView title = taskRow.findViewById(R.id.task_title);
+        View dueDate = taskRow.findViewById(R.id.task_due_date);
+        View checkbox = taskRow.findViewById(R.id.task_checkbox);
+        View expandIndicator = taskRow.findViewById(R.id.task_expand_indicator);
+        float targetTitleAlpha = isChecked ? 0.55f : 1.0f;
+        float targetDetailAlpha = isChecked ? 0.65f : 1.0f;
+        int strikeFlag = android.graphics.Paint.STRIKE_THRU_TEXT_FLAG;
+
+        title.animate().alpha(0.08f).setDuration(90).withEndAction(() -> {
+            int flags = title.getPaintFlags();
+            title.setPaintFlags(isChecked ? flags | strikeFlag : flags & ~strikeFlag);
+            title.animate().alpha(targetTitleAlpha).setDuration(130).start();
+        }).start();
+        dueDate.animate().alpha(targetDetailAlpha).setDuration(220).start();
+        checkbox.animate().alpha(targetDetailAlpha).setDuration(220).start();
+        expandIndicator.animate().alpha(targetDetailAlpha).setDuration(220).start();
+
+        float density = taskRow.getResources().getDisplayMetrics().density;
+        float slideDistance = 56f * density * (isChecked ? 1 : -1);
+        taskRow.setEnabled(false);
+        checkbox.setEnabled(false);
+        expandIndicator.setEnabled(false);
+        taskRow.animate()
+                .translationYBy(slideDistance)
+                .alpha(0.82f)
+                .setDuration(240)
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        taskRow.animate().setListener(null);
+                        taskRow.setEnabled(true);
+                        checkbox.setEnabled(true);
+                        expandIndicator.setEnabled(true);
+                        title.setAlpha(targetTitleAlpha);
+                        dueDate.setAlpha(targetDetailAlpha);
+                        checkbox.setAlpha(targetDetailAlpha);
+                        expandIndicator.setAlpha(targetDetailAlpha);
+                        if (isAdded()) {
+                            loadTasks();
+                        }
+                    }
+                })
+                .start();
     }
 
     @Override

@@ -1,30 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Exact Adwaita palette swatches used for the light theme -->
+    <!-- Light palette -->
     <color name="window_background_light">#F6F5F4</color>
+    <color name="content_background_light">#FFFFFF</color>
+    <color name="header_background_light">#FFFFFF</color>
+    <color name="drawer_background_light">#FFFFFF</color>
+    <color name="secondary_surface_light">#EBEBEB</color>
+    <color name="secondary_backdrop_light">#EBEBEB</color>
     <color name="card_background_light">#FFFFFF</color>
-    <color name="secondary_surface_light">#DEDDDA</color>
+    <color name="dialog_background_light">#FFFFFF</color>
+    <color name="popover_background_light">#FFFFFF</color>
+    <color name="elevated_surface_light">#FFFFFF</color>
     <color name="primary_text_light">#241F31</color>
-    <color name="secondary_text_light">#77767B</color>
+    <color name="secondary_text_light">#5E5C64</color>
+    <color name="tertiary_text_light">#909090</color>
+    <color name="disabled_text_light">#737373</color>
     <color name="accent_light">#3584E4</color>
+    <color name="accent_hover_light">#62A0EA</color>
+    <color name="accent_pressed_light">#1C71D8</color>
     <color name="destructive_light">#E01B24</color>
-    <color name="success_light">#26A269</color>
+    <color name="success_light">#33D17A</color>
+    <color name="warning_light">#F6D32D</color>
+    <color name="secondary_accent_light">#9141AC</color>
+    <color name="informational_light">#2190A4</color>
     <color name="separator_light">#DEDDDA</color>
 
-    <!-- Exact Adwaita palette swatches used for the dark theme -->
-    <color name="window_background_dark">#241F31</color>
-    <color name="card_background_dark">#3D3846</color>
-    <color name="secondary_surface_dark">#5E5C64</color>
+    <!-- Dark palette -->
+    <color name="window_background_dark">#242424</color>
+    <color name="content_background_dark">#1E1E1E</color>
+    <color name="header_background_dark">#303030</color>
+    <color name="drawer_background_dark">#303030</color>
+    <color name="secondary_surface_dark">#2A2A2A</color>
+    <color name="secondary_backdrop_dark">#272727</color>
+    <color name="card_background_dark">#333333</color>
+    <color name="dialog_background_dark">#383838</color>
+    <color name="popover_background_dark">#383838</color>
+    <color name="elevated_surface_dark">#3B3B3B</color>
     <color name="primary_text_dark">#FFFFFF</color>
-    <color name="secondary_text_dark">#C0BFBC</color>
-    <color name="accent_dark">#62A0EA</color>
-    <color name="destructive_dark">#F66151</color>
-    <color name="success_dark">#57E389</color>
-    <color name="separator_dark">#5E5C64</color>
+    <color name="secondary_text_dark">#B3B3B3</color>
+    <color name="tertiary_text_dark">#909090</color>
+    <color name="disabled_text_dark">#737373</color>
+    <color name="accent_dark">#3584E4</color>
+    <color name="accent_hover_dark">#62A0EA</color>
+    <color name="accent_pressed_dark">#1C71D8</color>
+    <color name="destructive_dark">#E01B24</color>
+    <color name="success_dark">#33D17A</color>
+    <color name="warning_dark">#F6D32D</color>
+    <color name="secondary_accent_dark">#9141AC</color>
+    <color name="informational_dark">#2190A4</color>
+    <color name="separator_dark">#454545</color>
 
     <!-- Default (light) aliases -->
     <color name="window_background">@color/window_background_light</color>
+    <color name="content_background">@color/content_background_light</color>
+    <color name="header_background">@color/header_background_light</color>
+    <color name="drawer_background">@color/drawer_background_light</color>
     <color name="card_background">@color/card_background_light</color>
+    <color name="dialog_background">@color/dialog_background_light</color>
     <color name="secondary_surface">@color/secondary_surface_light</color>
     <color name="primary_text">@color/primary_text_light</color>
     <color name="secondary_text">@color/secondary_text_light</color>

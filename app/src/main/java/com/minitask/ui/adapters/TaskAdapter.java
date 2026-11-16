@@ -28,7 +28,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
 
     public interface TaskListener {
         void onTaskClicked(Task task);
-        void onTaskChecked(Task task, boolean isChecked);
+        void onTaskChecked(Task task, boolean isChecked, View taskRow);
         void onTaskExpandClicked(Task task);
         void onTaskOrderChanged();
     }
@@ -140,6 +140,8 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         int paddingDp = 16 + (item.level * 24);
         float density = holder.itemView.getResources().getDisplayMetrics().density;
         holder.itemView.setPadding((int) (paddingDp * density), 0, 0, 0);
+        holder.itemView.setTranslationY(0f);
+        holder.itemView.setAlpha(1f);
 
         holder.title.setText(task.getTitle());
         // RecyclerView reuses checkboxes. Clear the previous task's listener before
@@ -175,7 +177,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         }
 
         holder.checkbox.setOnCheckedChangeListener((buttonView, isChecked) ->
-                listener.onTaskChecked(task, isChecked));
+                listener.onTaskChecked(task, isChecked, holder.itemView));
 
         holder.itemView.setOnClickListener(v -> listener.onTaskClicked(task));
         holder.expandIndicator.setOnClickListener(v -> listener.onTaskExpandClicked(task));
