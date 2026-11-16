@@ -50,6 +50,7 @@
     <string name="task_already_in_plan">Already in this daily plan</string>
     <string name="task_removed_from_plan">Removed from daily plan</string>
     <string name="task_not_in_plan">Task is not in this daily plan</string>
+    <string name="confirm_delete_task">Delete this task and all of its subtasks? Daily plan assignments will also be removed.</string>
     <string name="section_subtasks">Subtasks</string>
     <string name="section_add_to_plan">Daily planning</string>
 

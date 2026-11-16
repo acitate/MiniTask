@@ -57,6 +57,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
             updateDeadlineLabel();
         });
         findViewById(R.id.details_save).setOnClickListener(v -> save());
+        findViewById(R.id.details_delete).setOnClickListener(v -> confirmDelete());
         findViewById(R.id.details_add_subtask).setOnClickListener(v -> addSubtask());
         findViewById(R.id.details_add_today).setOnClickListener(v -> addToPlan(plans.getTodayDate()));
         findViewById(R.id.details_add_tomorrow).setOnClickListener(v -> addToPlan(plans.getTomorrowDate()));
@@ -107,6 +108,17 @@ public class TaskDetailsActivity extends AppCompatActivity {
                         tasks.createSubtask(taskId, value, null, null);
                         renderChildren();
                     }
+                }).show();
+    }
+
+    private void confirmDelete() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.action_delete)
+                .setMessage(R.string.confirm_delete_task)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                    tasks.deleteTask(taskId);
+                    finish();
                 }).show();
     }
 

@@ -76,6 +76,14 @@
             android:layout_marginTop="20dp"
             android:text="@string/action_save" />
 
+        <Button
+            android:id="@+id/details_delete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/action_delete"
+            android:textColor="@color/destructive" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

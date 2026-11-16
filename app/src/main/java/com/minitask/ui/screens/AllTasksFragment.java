@@ -23,7 +23,7 @@ public class AllTasksFragment extends BaseTaskListFragment {
 
     @Override
     protected boolean supportsHierarchy() {
-        return true;
+        return false;
     }
 
     @NonNull
