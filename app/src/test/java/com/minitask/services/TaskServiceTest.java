@@ -3,6 +3,7 @@ package com.minitask.services;
 import static org.junit.Assert.*;
 
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -84,6 +85,37 @@ public class TaskServiceTest {
         assertEquals("Updated", updated.getTitle());
         assertNull(updated.getNotes());
         assertNull(updated.getDueDate());
+    }
+
+    @Test
+    public void deadlineIsInclusiveAndCompletedTakesPrecedence() {
+        String[] today = {"2024-11-25"};
+        TaskService service = new TaskService(mockTaskRepository, () -> today[0]);
+        Task task = service.createTask("Deadline", null, null, "2024-11-25", true);
+        assertEquals(TaskState.OPEN, service.getTaskState(task));
+        today[0] = "2024-11-26";
+        assertEquals(TaskState.EXPIRED, service.getTaskState(task));
+        Task completed = service.setTaskCompleted(task.getId(), true);
+        assertEquals(TaskState.COMPLETED, service.getTaskState(completed));
+    }
+
+    @Test
+    public void taskWithoutDeadlineNeverExpires() {
+        String[] today = {"2024-11-25"};
+        TaskService service = new TaskService(mockTaskRepository, () -> today[0]);
+        Task task = service.createTask("No deadline", null, null, null, true);
+        today[0] = "2030-01-01";
+        assertEquals(TaskState.OPEN, service.getTaskState(task));
+    }
+
+    @Test
+    public void parentAndSubtaskExpirationAreIndependent() {
+        String[] today = {"2024-11-26"};
+        TaskService service = new TaskService(mockTaskRepository, () -> today[0]);
+        Task parent = service.createTask("Parent", null, null, "2024-11-25", true);
+        Task child = service.createSubtask(parent.getId(), "Child", null, null);
+        assertEquals(TaskState.EXPIRED, service.getTaskState(parent));
+        assertEquals(TaskState.OPEN, service.getTaskState(child));
     }
 
     @Test

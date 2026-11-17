@@ -5,7 +5,12 @@ import androidx.annotation.Nullable;
 
 import com.minitask.database.TaskRepository;
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 import java.util.List;
 
 /**
@@ -15,10 +20,32 @@ import java.util.List;
 public class TaskService {
     
     private final TaskRepository taskRepository;
+    private final DateProvider dateProvider;
+
+    public interface DateProvider { String today(); }
 
     public TaskService(TaskRepository taskRepository) {
-        this.taskRepository = taskRepository;
+        this(taskRepository, () -> {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            format.setTimeZone(TimeZone.getDefault());
+            return format.format(new Date());
+        });
     }
+
+    public TaskService(TaskRepository taskRepository, DateProvider dateProvider) {
+        this.taskRepository = taskRepository;
+        this.dateProvider = dateProvider;
+    }
+
+    /** Deadline dates are inclusive; completed status always takes precedence. */
+    public TaskState getTaskState(Task task) {
+        if (task.isCompleted()) return TaskState.COMPLETED;
+        String today = dateProvider.today();
+        return task.getDueDate() != null && task.getDueDate().compareTo(today) < 0
+                ? TaskState.EXPIRED : TaskState.OPEN;
+    }
+
+    public String getTodayDate() { return dateProvider.today(); }
 
     /**
      * Creates a new task.

@@ -23,6 +23,7 @@ import com.minitask.database.DatabaseHelper;
 import com.minitask.database.DailyPlanRepository;
 import com.minitask.database.TaskRepository;
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 import com.minitask.services.DailyPlanService;
 import com.minitask.services.TaskService;
 import com.minitask.ui.adapters.TaskAdapter;
@@ -44,12 +45,19 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
     private TaskAdapter openAdapter;
     private TaskAdapter completedAdapter;
     private TextView emptyView;
+    private TextView openHeader;
     private View completedSeparator;
     private View completedHeaderContainer;
     private ImageButton completedToggleButton;
     private RecyclerView completedRecycler;
+    private TaskAdapter expiredAdapter;
+    private View expiredSeparator;
+    private View expiredHeaderContainer;
+    private ImageButton expiredToggleButton;
+    private RecyclerView expiredRecycler;
 
     protected boolean completedExpanded = true;
+    protected boolean expiredExpanded = true;
     protected final Set<Integer> expandedIds = new HashSet<>();
 
     @Nullable
@@ -70,28 +78,43 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         dailyPlanService = new DailyPlanService(dailyPlanRepository, taskService);
 
         emptyView = view.findViewById(R.id.empty_view);
+        openHeader = view.findViewById(R.id.section_header_open);
         completedSeparator = view.findViewById(R.id.completed_separator);
         completedHeaderContainer = view.findViewById(R.id.completed_header_container);
         completedToggleButton = view.findViewById(R.id.completed_toggle_button);
         completedRecycler = view.findViewById(R.id.completed_tasks_recycler);
+        expiredSeparator = view.findViewById(R.id.expired_separator);
+        expiredHeaderContainer = view.findViewById(R.id.expired_header_container);
+        expiredToggleButton = view.findViewById(R.id.expired_toggle_button);
+        expiredRecycler = view.findViewById(R.id.expired_tasks_recycler);
 
         RecyclerView openRecycler = view.findViewById(R.id.open_tasks_recycler);
         openRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         completedRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        expiredRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         openAdapter = new TaskAdapter(this);
         completedAdapter = new TaskAdapter(this);
+        expiredAdapter = new TaskAdapter(this);
         openRecycler.setAdapter(openAdapter);
         completedRecycler.setAdapter(completedAdapter);
+        expiredRecycler.setAdapter(expiredAdapter);
         if (getDailyPlanDate() != null) {
             attachReordering(openRecycler, openAdapter);
             attachReordering(completedRecycler, completedAdapter);
+            attachReordering(expiredRecycler, expiredAdapter);
         }
 
         completedHeaderContainer.setOnClickListener(v -> {
             completedExpanded = !completedExpanded;
             completedToggleButton.setImageResource(
                     completedExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
+            loadTasks();
+        });
+        expiredHeaderContainer.setOnClickListener(v -> {
+            expiredExpanded = !expiredExpanded;
+            expiredToggleButton.setImageResource(
+                    expiredExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
             loadTasks();
         });
 
@@ -102,8 +125,25 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
     @Override
     public void onResume() {
         super.onResume();
+        android.content.IntentFilter filter = new android.content.IntentFilter();
+        filter.addAction(android.content.Intent.ACTION_DATE_CHANGED);
+        filter.addAction(android.content.Intent.ACTION_TIME_CHANGED);
+        filter.addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED);
+        androidx.core.content.ContextCompat.registerReceiver(requireContext(), dateReceiver,
+                filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
         loadTasks();
     }
+
+    @Override public void onPause() {
+        requireContext().unregisterReceiver(dateReceiver);
+        super.onPause();
+    }
+
+    private final android.content.BroadcastReceiver dateReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+            loadTasks();
+        }
+    };
 
     /**
      * Returns the full ordered list of tasks to display.
@@ -146,31 +186,44 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         List<Task> tasks = loadTasksFromSource();
         List<Task> open = new ArrayList<>();
         List<Task> completed = new ArrayList<>();
+        List<Task> expired = new ArrayList<>();
         for (Task task : tasks) {
-            if (task.isCompleted()) {
+            TaskState state = getDailyPlanDate() == null
+                    ? taskService.getTaskState(task)
+                    : dailyPlanService.getAssignmentState(task, getDailyPlanDate());
+            if (state == TaskState.COMPLETED) {
                 completed.add(task);
+            } else if (state == TaskState.EXPIRED) {
+                expired.add(task);
             } else {
                 open.add(task);
             }
         }
 
         if (supportsHierarchy()) {
-            openAdapter.submitHierarchy(open, expandedIds);
-            completedAdapter.submitHierarchy(completed, expandedIds);
+            openAdapter.submitHierarchy(open, expandedIds, TaskState.OPEN);
+            completedAdapter.submitHierarchy(completed, expandedIds, TaskState.COMPLETED);
+            expiredAdapter.submitHierarchy(expired, expandedIds, TaskState.EXPIRED);
         } else {
-            openAdapter.submitFlatList(open);
-            completedAdapter.submitFlatList(completed);
+            openAdapter.submitFlatList(open, TaskState.OPEN);
+            completedAdapter.submitFlatList(completed, TaskState.COMPLETED);
+            expiredAdapter.submitFlatList(expired, TaskState.EXPIRED);
         }
 
         boolean hasOpen = !open.isEmpty();
         boolean hasCompleted = !completed.isEmpty();
-        boolean hasAny = hasOpen || hasCompleted;
+        boolean hasExpired = !expired.isEmpty();
+        boolean hasAny = hasOpen || hasCompleted || hasExpired;
 
         emptyView.setVisibility(hasAny ? View.GONE : View.VISIBLE);
+        openHeader.setVisibility(hasOpen ? View.VISIBLE : View.GONE);
         boolean showCompleted = hasCompleted && completedExpanded;
         completedRecycler.setVisibility(showCompleted ? View.VISIBLE : View.GONE);
         completedSeparator.setVisibility(hasOpen && hasCompleted ? View.VISIBLE : View.GONE);
         completedHeaderContainer.setVisibility(hasAny && hasCompleted ? View.VISIBLE : View.GONE);
+        expiredRecycler.setVisibility(hasExpired && expiredExpanded ? View.VISIBLE : View.GONE);
+        expiredHeaderContainer.setVisibility(hasExpired ? View.VISIBLE : View.GONE);
+        expiredSeparator.setVisibility(hasExpired && (hasOpen || hasCompleted) ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -250,6 +303,7 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         List<Integer> ids = new ArrayList<>();
         for (Task task : openAdapter.getTasks()) ids.add(task.getId());
         for (Task task : completedAdapter.getTasks()) ids.add(task.getId());
+        for (Task task : expiredAdapter.getTasks()) ids.add(task.getId());
         dailyPlanService.reorderTasksInDate(date, ids);
     }
 

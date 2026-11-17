@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.minitask.R;
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,12 +39,14 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         final int level;
         final boolean hasChildren;
         final boolean isExpanded;
+        final TaskState state;
 
-        TaskItem(Task task, int level, boolean hasChildren, boolean isExpanded) {
+        TaskItem(Task task, int level, boolean hasChildren, boolean isExpanded, TaskState state) {
             this.task = task;
             this.level = level;
             this.hasChildren = hasChildren;
             this.isExpanded = isExpanded;
+            this.state = state;
         }
     }
 
@@ -57,10 +60,10 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     /**
      * Submits a flat list of tasks with no hierarchy.
      */
-    public void submitFlatList(@NonNull List<Task> tasks) {
+    public void submitFlatList(@NonNull List<Task> tasks, TaskState state) {
         items.clear();
         for (Task task : tasks) {
-            items.add(new TaskItem(task, 0, false, false));
+            items.add(new TaskItem(task, 0, false, false, state));
         }
         notifyDataSetChanged();
     }
@@ -69,7 +72,8 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
      * Submits a hierarchical list. The input must be ordered parent-before-child.
      * Descendants of collapsed parents are hidden.
      */
-    public void submitHierarchy(@NonNull List<Task> tasks, @NonNull Set<Integer> expandedIds) {
+    public void submitHierarchy(@NonNull List<Task> tasks, @NonNull Set<Integer> expandedIds,
+                                TaskState state) {
         items.clear();
         Map<Integer, Task> byId = new HashMap<>();
         Map<Integer, Integer> levelByTaskId = new HashMap<>();
@@ -92,7 +96,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             if (isVisible(task, byId, expandedIds)) {
                 boolean expanded = expandedIds.contains(task.getId());
                 items.add(new TaskItem(task, levelByTaskId.get(task.getId()),
-                        Boolean.TRUE.equals(hasChildrenByTaskId.get(task.getId())), expanded));
+                        Boolean.TRUE.equals(hasChildrenByTaskId.get(task.getId())), expanded, state));
             }
         }
         notifyDataSetChanged();
@@ -147,23 +151,27 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         // RecyclerView reuses checkboxes. Clear the previous task's listener before
         // applying this task's state, since setChecked() can invoke that listener.
         holder.checkbox.setOnCheckedChangeListener(null);
-        holder.checkbox.setChecked(task.isCompleted());
+        boolean completed = item.state == TaskState.COMPLETED;
+        boolean expired = item.state == TaskState.EXPIRED;
+        holder.checkbox.setChecked(completed);
 
-        if (task.isCompleted()) {
+        if (completed) {
             holder.title.setPaintFlags(holder.title.getPaintFlags()
                     | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         } else {
             holder.title.setPaintFlags(holder.title.getPaintFlags()
                     & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         }
-        holder.title.setAlpha(task.isCompleted() ? 0.55f : 1.0f);
-        holder.checkbox.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
-        holder.expandIndicator.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
+        holder.title.setAlpha(completed || expired ? 0.55f : 1.0f);
+        holder.title.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(),
+                expired ? com.minitask.R.color.secondary_text : com.minitask.R.color.primary_text));
+        holder.checkbox.setAlpha(completed || expired ? 0.65f : 1.0f);
+        holder.expandIndicator.setAlpha(completed || expired ? 0.65f : 1.0f);
 
         if (task.getDueDate() != null && !task.getDueDate().isEmpty()) {
             holder.dueDate.setVisibility(View.VISIBLE);
             holder.dueDate.setText(task.getDueDate());
-            holder.dueDate.setAlpha(task.isCompleted() ? 0.65f : 1.0f);
+            holder.dueDate.setAlpha(completed || expired ? 0.65f : 1.0f);
         } else {
             holder.dueDate.setVisibility(View.GONE);
         }

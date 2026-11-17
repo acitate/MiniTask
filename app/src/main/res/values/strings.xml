@@ -13,6 +13,7 @@
     <!-- Section headers -->
     <string name="section_open_tasks">Open tasks</string>
     <string name="section_completed">Completed</string>
+    <string name="section_expired">Expired</string>
 
     <!-- Actions -->
     <string name="action_add_task">Add task</string>

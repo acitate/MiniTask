@@ -4,6 +4,7 @@ import static org.junit.Assert.*;
 
 import com.minitask.models.DailyPlanItem;
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -124,6 +125,36 @@ public class DailyPlanServiceTest {
         assertFalse(today.equals(tomorrow));
     }
 
+    @Test
+    public void expiredAssignmentDoesNotExpireTaskAndOtherAssignmentIsIndependent() {
+        mockTaskService.setToday("2024-11-18");
+        Task task = mockTaskService.createTask("Planned", null, null, null, true);
+        dailyPlanService.addExistingTask(task.getId(), "2024-11-17");
+        dailyPlanService.addExistingTask(task.getId(), "2024-11-19");
+        assertEquals(TaskState.EXPIRED, dailyPlanService.getAssignmentState(task, "2024-11-17"));
+        assertEquals(TaskState.OPEN, dailyPlanService.getAssignmentState(task, "2024-11-19"));
+        assertEquals(TaskState.OPEN, mockTaskService.getTaskState(task));
+    }
+
+    @Test
+    public void tomorrowAssignmentExpiresOnlyAfterItsDateEnds() {
+        mockTaskService.setToday("2024-11-18");
+        Task task = mockTaskService.createTask("Tomorrow", null, null, null, true);
+        assertEquals(TaskState.OPEN, dailyPlanService.getAssignmentState(task, "2024-11-19"));
+        mockTaskService.setToday("2024-11-20");
+        assertEquals(TaskState.EXPIRED, dailyPlanService.getAssignmentState(task, "2024-11-19"));
+        assertEquals(TaskState.OPEN, mockTaskService.getTaskState(task));
+    }
+
+    @Test
+    public void completedTaskAssignmentNeverExpires() {
+        mockTaskService.setToday("2024-11-20");
+        Task task = mockTaskService.createTask("Completed", null, null, null, true);
+        Task completed = mockTaskService.setTaskCompleted(task.getId(), true);
+        assertEquals(TaskState.COMPLETED,
+                dailyPlanService.getAssignmentState(completed, "2024-11-17"));
+    }
+
     // Mock implementations
     private static class MockDailyPlanRepository extends com.minitask.database.DailyPlanRepository {
         private final Map<String, List<DailyPlanItem>> planItemsByDate = new HashMap<>();
@@ -196,10 +227,21 @@ public class DailyPlanServiceTest {
 
     private static class MockTaskService extends com.minitask.services.TaskService {
         private final Map<Integer, Task> tasks = new HashMap<>();
+        private final String[] currentDate = {"2024-01-01"};
         private int nextId = 1;
 
         public MockTaskService() {
-            super(null);
+            super(null, () -> "2024-01-01");
+        }
+
+        public void setToday(String date) { currentDate[0] = date; }
+
+        @Override public String getTodayDate() { return currentDate[0]; }
+
+        @Override public TaskState getTaskState(Task task) {
+            if (task.isCompleted()) return TaskState.COMPLETED;
+            return task.getDueDate() != null && task.getDueDate().compareTo(currentDate[0]) < 0
+                    ? TaskState.EXPIRED : TaskState.OPEN;
         }
 
         @Override
@@ -228,6 +270,15 @@ public class DailyPlanServiceTest {
         @Override
         public Task createSubtask(int parentId, String title, String notes, String dueDate) {
             return createTask(title, parentId, notes, dueDate, false);
+        }
+
+        @Override public Task setTaskCompleted(int taskId, boolean completed) {
+            Task old = tasks.get(taskId);
+            if (old == null) return null;
+            Task updated = new Task(old.getId(), old.getParentId(), old.getTitle(), old.getNotes(),
+                    old.isLongTerm(), old.getDueDate(), completed, old.getCreatedAt(), old.getUpdatedAt());
+            tasks.put(taskId, updated);
+            return updated;
         }
     }
 }

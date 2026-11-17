@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import com.minitask.database.DailyPlanRepository;
 import com.minitask.models.DailyPlanItem;
 import com.minitask.models.Task;
+import com.minitask.models.TaskState;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -40,7 +41,7 @@ public class DailyPlanService {
      */
     @NonNull
     public String getTodayDate() {
-        return dateFormat.format(new Date());
+        return taskService.getTodayDate();
     }
 
     /**
@@ -50,9 +51,18 @@ public class DailyPlanService {
      */
     @NonNull
     public String getTomorrowDate() {
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = Calendar.getInstance(TimeZone.getDefault());
         cal.add(Calendar.DAY_OF_YEAR, 1);
+        dateFormat.setTimeZone(TimeZone.getDefault());
         return dateFormat.format(cal.getTime());
+    }
+
+    /** Resolves an assignment independently from the underlying task's other plans. */
+    public TaskState getAssignmentState(Task task, String planDate) {
+        TaskState taskState = taskService.getTaskState(task);
+        if (taskState != TaskState.OPEN) return taskState;
+        return planDate.compareTo(taskService.getTodayDate()) < 0
+                ? TaskState.EXPIRED : TaskState.OPEN;
     }
 
     /**
@@ -216,6 +226,7 @@ public class DailyPlanService {
      */
     private boolean isValidDateFormat(@NonNull String dateString) {
         try {
+            dateFormat.setTimeZone(TimeZone.getDefault());
             Date date = dateFormat.parse(dateString);
             return dateString.equals(dateFormat.format(date));
         } catch (ParseException e) {
