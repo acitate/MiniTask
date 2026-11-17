@@ -13,4 +13,5 @@
     <color name="destructive">@color/destructive_dark</color>
     <color name="success">@color/success_dark</color>
     <color name="separator">@color/separator_dark</color>
+    <color name="task_sections_surface">@color/task_sections_surface_dark</color>
 </resources>

@@ -24,6 +24,7 @@
     <color name="secondary_accent_light">#9141AC</color>
     <color name="informational_light">#2190A4</color>
     <color name="separator_light">#DEDDDA</color>
+    <color name="task_sections_surface_light">#EBEBEB</color>
 
     <!-- Dark palette -->
     <color name="window_background_dark">#242424</color>
@@ -49,6 +50,7 @@
     <color name="secondary_accent_dark">#9141AC</color>
     <color name="informational_dark">#2190A4</color>
     <color name="separator_dark">#454545</color>
+    <color name="task_sections_surface_dark">#181818</color>
 
     <!-- Default (light) aliases -->
     <color name="window_background">@color/window_background_light</color>
@@ -64,6 +66,7 @@
     <color name="destructive">@color/destructive_light</color>
     <color name="success">@color/success_light</color>
     <color name="separator">@color/separator_light</color>
+    <color name="task_sections_surface">@color/task_sections_surface_light</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
