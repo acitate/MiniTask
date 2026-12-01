@@ -27,7 +27,7 @@ public final class TaskTimestampFormatter {
     @Nullable
     public static String completionDate(@Nullable String value) {
         Date date = parse(value);
-        return date == null ? null : new SimpleDateFormat("MMM d", Locale.getDefault()).format(date);
+        return date == null ? null : new SimpleDateFormat("MMM d HH:mm", Locale.getDefault()).format(date);
     }
 
     @Nullable
