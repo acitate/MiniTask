@@ -97,9 +97,10 @@ public class CalendarFragment extends Fragment {
         Set<String> planDates = new HashSet<>(planService.getAllPlanDates());
         Set<String> deadlineDates = new HashSet<>();
         for (Task task : taskService.getAllTasks()) if (task.getDueDate() != null) deadlineDates.add(task.getDueDate());
-        Calendar first = (Calendar) month.clone();
-        int offset = (first.get(Calendar.DAY_OF_WEEK) - first.getFirstDayOfWeek() + 7) % 7;
-        first.add(Calendar.DAY_OF_MONTH, -offset);
+        List<String> gridDates = CalendarMonthGrid.datesFor(month.get(Calendar.YEAR),
+                month.get(Calendar.MONTH), month.getFirstDayOfWeek());
+        String monthKey = String.format(Locale.US, "%04d-%02d",
+                month.get(Calendar.YEAR), month.get(Calendar.MONTH) + 1);
         String[] weekdays = new DateFormatSymbols(Locale.getDefault()).getShortWeekdays();
         LinearLayout weekHeader = new LinearLayout(requireContext());
         for (int col = 0; col < 7; col++) {
@@ -112,18 +113,16 @@ public class CalendarFragment extends Fragment {
         for (int row = 0; row < 6; row++) {
             LinearLayout week = new LinearLayout(requireContext());
             for (int col = 0; col < 7; col++) {
-                Calendar day = (Calendar) first.clone();
-                day.add(Calendar.DAY_OF_MONTH, row * 7 + col);
-                String date = iso(day);
+                String date = gridDates.get(row * 7 + col);
                 LinearLayout cell = new LinearLayout(requireContext());
                 cell.setTag(date);
                 cell.setGravity(Gravity.CENTER);
                 cell.setOrientation(LinearLayout.VERTICAL);
                 cell.setPadding(0, dp(3), 0, dp(3));
-                boolean inMonth = day.get(Calendar.MONTH) == month.get(Calendar.MONTH);
+                boolean inMonth = date.startsWith(monthKey);
                 boolean isToday = date.equals(iso(Calendar.getInstance()));
                 boolean isSelected = date.equals(selectedDate);
-                TextView number = label(String.valueOf(day.get(Calendar.DAY_OF_MONTH)), 14, isSelected || isToday);
+                TextView number = label(String.valueOf(Integer.parseInt(date.substring(8))), 14, isSelected || isToday);
                 number.setGravity(Gravity.CENTER);
                 number.setWidth(dp(34)); number.setHeight(dp(34));
                 if (isSelected) number.setBackground(circle(color(R.color.accent)));
