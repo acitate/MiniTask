@@ -131,6 +131,16 @@ public class TaskServiceTest {
     }
 
     @Test
+    public void historicalTaskStateUsesCompletionHistoryAfterReopen() {
+        Task openNow = new Task(91, null, "Reopened", null, true, null, false,
+                "2024-11-01T00:00:00Z", "2024-11-27T12:00:00Z", "2024-11-01T00:00:00Z", null);
+        mockTaskRepository.historicalCompletion = true;
+        assertEquals(TaskState.COMPLETED, taskService.getTaskStateOn(openNow, "2024-11-25"));
+        mockTaskRepository.historicalCompletion = false;
+        assertEquals(TaskState.OPEN, taskService.getTaskStateOn(openNow, "2024-11-25"));
+    }
+
+    @Test
     public void parentAndSubtaskExpirationAreIndependent() {
         String[] today = {"2024-11-26"};
         TaskService service = new TaskService(mockTaskRepository, () -> today[0]);
@@ -167,11 +177,17 @@ public class TaskServiceTest {
     // Mock implementation for testing
     private static class MockTaskRepository extends com.minitask.database.TaskRepository {
         private final java.util.Map<Integer, Task> tasks = new java.util.HashMap<>();
+        private Boolean historicalCompletion;
         private int nextId = 1;
         private int updateSecond = 1;
 
         public MockTaskRepository() {
             super(null); // Not used in tests
+        }
+
+        @Override
+        public Boolean getCompletionStateBefore(int taskId, String utcExclusive) {
+            return historicalCompletion;
         }
 
         @Override

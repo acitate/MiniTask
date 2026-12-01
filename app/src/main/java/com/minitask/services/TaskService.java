@@ -47,13 +47,34 @@ public class TaskService {
 
     /** Resolves task status as of a local calendar date for historical calendar entries. */
     public TaskState getTaskStateOn(Task task, String date) {
+        Boolean completionHistory = taskRepository == null ? null
+                : taskRepository.getCompletionStateBefore(task.getId(), endOfLocalDateUtc(date));
+        if (Boolean.TRUE.equals(completionHistory)) return TaskState.COMPLETED;
         String completedDate = completionLocalDate(task);
-        if (task.isCompleted() && (completedDate != null
+        if (completionHistory == null && task.isCompleted() && (completedDate != null
                 ? completedDate.compareTo(date) <= 0 : date.compareTo(getTodayDate()) >= 0)) {
             return TaskState.COMPLETED;
         }
         return task.getDueDate() != null && task.getDueDate().compareTo(date) < 0
                 ? TaskState.EXPIRED : TaskState.OPEN;
+    }
+
+    private String endOfLocalDateUtc(String date) {
+        try {
+            SimpleDateFormat localDate = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            localDate.setLenient(false);
+            localDate.setTimeZone(TimeZone.getDefault());
+            Date parsed = localDate.parse(date);
+            if (parsed == null) return date + "T23:59:59Z";
+            java.util.Calendar boundary = java.util.Calendar.getInstance(TimeZone.getDefault());
+            boundary.setTime(parsed);
+            boundary.add(java.util.Calendar.DAY_OF_MONTH, 1);
+            SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+            utc.setTimeZone(TimeZone.getTimeZone("UTC"));
+            return utc.format(boundary.getTime());
+        } catch (java.text.ParseException ignored) {
+            return date + "T23:59:59Z";
+        }
     }
 
     private String completionLocalDate(Task task) {

@@ -13,11 +13,12 @@ import androidx.annotation.NonNull;
 public class DatabaseHelper extends SQLiteOpenHelper {
     
     private static final String DATABASE_NAME = "minitask.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Table names
     public static final String TABLE_TASKS = "tasks";
     public static final String TABLE_DAILY_PLAN_ITEMS = "daily_plan_items";
+    public static final String TABLE_TASK_STATE_HISTORY = "task_state_history";
 
     // Task table columns
     public static final String COLUMN_TASK_ID = "id";
@@ -31,6 +32,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COLUMN_UPDATED_AT = "updated_at";
     public static final String COLUMN_ADDED_AT = "added_at";
     public static final String COLUMN_COMPLETED_AT = "completed_at";
+    public static final String COLUMN_HISTORY_ID = "id";
+    public static final String COLUMN_HISTORY_TASK_ID = "task_id";
+    public static final String COLUMN_HISTORY_COMPLETED = "is_completed";
+    public static final String COLUMN_HISTORY_CHANGED_AT = "changed_at";
 
     // Daily plan item table columns
     public static final String COLUMN_ITEM_ID = "id";
@@ -61,6 +66,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COLUMN_ADDED_AT
                     + " = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE " + COLUMN_ADDED_AT + " IS NULL");
             // No reliable historical completion timestamp exists in schema v1.
+        }
+        if (oldVersion < 3) {
+            createTaskStateHistoryTable(db);
+            db.execSQL("INSERT INTO " + TABLE_TASK_STATE_HISTORY + " (" + COLUMN_HISTORY_TASK_ID + ", "
+                    + COLUMN_HISTORY_COMPLETED + ", " + COLUMN_HISTORY_CHANGED_AT + ") SELECT "
+                    + COLUMN_TASK_ID + ", 0, " + COLUMN_CREATED_AT + " FROM " + TABLE_TASKS);
+            db.execSQL("INSERT INTO " + TABLE_TASK_STATE_HISTORY + " (" + COLUMN_HISTORY_TASK_ID + ", "
+                    + COLUMN_HISTORY_COMPLETED + ", " + COLUMN_HISTORY_CHANGED_AT + ") SELECT "
+                    + COLUMN_TASK_ID + ", 1, COALESCE(" + COLUMN_COMPLETED_AT + ", " + COLUMN_UPDATED_AT + ") FROM " + TABLE_TASKS
+                    + " WHERE " + COLUMN_IS_COMPLETED + " = 1");
         }
     }
 
@@ -105,6 +120,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // Create index for daily_plan_items table
         db.execSQL("CREATE INDEX daily_plan_date_position_idx ON " + 
                   TABLE_DAILY_PLAN_ITEMS + "(" + COLUMN_PLAN_DATE + ", " + COLUMN_POSITION + ", " + COLUMN_ITEM_ID + ");");
+        createTaskStateHistoryTable(db);
+    }
+
+    private void createTaskStateHistoryTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + TABLE_TASK_STATE_HISTORY + " ("
+                + COLUMN_HISTORY_ID + " INTEGER PRIMARY KEY, "
+                + COLUMN_HISTORY_TASK_ID + " INTEGER NOT NULL REFERENCES " + TABLE_TASKS + "(" + COLUMN_TASK_ID + ") ON DELETE CASCADE, "
+                + COLUMN_HISTORY_COMPLETED + " INTEGER NOT NULL CHECK (" + COLUMN_HISTORY_COMPLETED + " IN (0, 1)), "
+                + COLUMN_HISTORY_CHANGED_AT + " TEXT NOT NULL)");
+        db.execSQL("CREATE INDEX task_state_history_lookup_idx ON " + TABLE_TASK_STATE_HISTORY
+                + "(" + COLUMN_HISTORY_TASK_ID + ", " + COLUMN_HISTORY_CHANGED_AT + ", " + COLUMN_HISTORY_ID + ")");
     }
 
     @Override

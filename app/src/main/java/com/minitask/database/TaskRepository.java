@@ -70,6 +70,11 @@ public class TaskRepository {
             if (taskId == -1) {
                 throw new RuntimeException("Failed to create task");
             }
+            ContentValues history = new ContentValues();
+            history.put(DatabaseHelper.COLUMN_HISTORY_TASK_ID, taskId);
+            history.put(DatabaseHelper.COLUMN_HISTORY_COMPLETED, isCompleted ? 1 : 0);
+            history.put(DatabaseHelper.COLUMN_HISTORY_CHANGED_AT, now);
+            db.insertOrThrow(DatabaseHelper.TABLE_TASK_STATE_HISTORY, null, history);
 
             db.setTransactionSuccessful();
             return getTaskById((int) taskId);
@@ -200,6 +205,7 @@ public class TaskRepository {
                 }
             }
             ContentValues values = new ContentValues();
+            String now = dateFormat.format(new Date());
             if (title != null) {
                 values.put(DatabaseHelper.COLUMN_TITLE, title);
             }
@@ -217,10 +223,10 @@ public class TaskRepository {
                 if (!isCompleted) {
                     values.putNull(DatabaseHelper.COLUMN_COMPLETED_AT);
                 } else if (!wasCompleted) {
-                    values.put(DatabaseHelper.COLUMN_COMPLETED_AT, dateFormat.format(new Date()));
+                    values.put(DatabaseHelper.COLUMN_COMPLETED_AT, now);
                 }
             }
-            values.put(DatabaseHelper.COLUMN_UPDATED_AT, dateFormat.format(new Date()));
+            values.put(DatabaseHelper.COLUMN_UPDATED_AT, now);
 
             int rowsAffected = db.update(
                     DatabaseHelper.TABLE_TASKS,
@@ -231,6 +237,14 @@ public class TaskRepository {
 
             if (rowsAffected == 0) {
                 return null;
+            }
+
+            if (isCompleted != null && isCompleted != wasCompleted) {
+                ContentValues history = new ContentValues();
+                history.put(DatabaseHelper.COLUMN_HISTORY_TASK_ID, taskId);
+                history.put(DatabaseHelper.COLUMN_HISTORY_COMPLETED, isCompleted ? 1 : 0);
+                history.put(DatabaseHelper.COLUMN_HISTORY_CHANGED_AT, now);
+                db.insertOrThrow(DatabaseHelper.TABLE_TASK_STATE_HISTORY, null, history);
             }
 
             db.setTransactionSuccessful();
@@ -308,6 +322,25 @@ public class TaskRepository {
     @Nullable
     public Task setTaskCompleted(int taskId, boolean completed) {
         return updateTask(taskId, null, null, null, null, completed);
+    }
+
+    /** Returns the latest completion value before a UTC instant, or null if no history exists. */
+    @Nullable
+    public Boolean getCompletionStateBefore(int taskId, @NonNull String utcExclusive) {
+        if (dbHelper == null) return null;
+        Cursor cursor = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT " + DatabaseHelper.COLUMN_HISTORY_COMPLETED + " FROM "
+                        + DatabaseHelper.TABLE_TASK_STATE_HISTORY + " WHERE "
+                        + DatabaseHelper.COLUMN_HISTORY_TASK_ID + " = ? AND "
+                        + DatabaseHelper.COLUMN_HISTORY_CHANGED_AT + " < ? ORDER BY "
+                        + DatabaseHelper.COLUMN_HISTORY_CHANGED_AT + " DESC, "
+                        + DatabaseHelper.COLUMN_HISTORY_ID + " DESC LIMIT 1",
+                new String[]{String.valueOf(taskId), utcExclusive});
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) == 1 : null;
+        } finally {
+            cursor.close();
+        }
     }
 
     /**
