@@ -1,6 +1,7 @@
 package com.minitask.ui;
 
 import android.app.DatePickerDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -48,7 +49,6 @@ public class TaskDetailsActivity extends AppCompatActivity {
         Task task = tasks.getTaskById(taskId);
         if (task == null) { finish(); return; }
         titleInput.setText(task.getTitle());
-        notesInput.setText(task.getNotes());
         TextView addedAt = findViewById(R.id.details_added_at);
         String addedAtText = TaskTimestampFormatter.dateTime(task.getAddedAt());
         if (addedAtText != null) addedAt.setText(getString(R.string.details_added_at, addedAtText));
@@ -58,21 +58,14 @@ public class TaskDetailsActivity extends AppCompatActivity {
             completedAt.setText(getString(R.string.details_completed_at, completedAtText));
             completedAt.setVisibility(android.view.View.VISIBLE);
         }
+        notesInput.setText(task.getNotes());
         dueDate = task.getDueDate();
         updateDeadlineLabel();
 
         findViewById(R.id.details_deadline).setOnClickListener(v -> showDatePicker());
-        findViewById(R.id.details_clear_deadline).setOnClickListener(v -> {
-            dueDate = null;
-            updateDeadlineLabel();
-        });
         findViewById(R.id.details_save).setOnClickListener(v -> save());
         findViewById(R.id.details_delete).setOnClickListener(v -> confirmDelete());
         findViewById(R.id.details_add_subtask).setOnClickListener(v -> addSubtask());
-        findViewById(R.id.details_add_today).setOnClickListener(v -> addToPlan(plans.getTodayDate()));
-        findViewById(R.id.details_add_tomorrow).setOnClickListener(v -> addToPlan(plans.getTomorrowDate()));
-        findViewById(R.id.details_remove_today).setOnClickListener(v -> removeFromPlan(plans.getTodayDate()));
-        findViewById(R.id.details_remove_tomorrow).setOnClickListener(v -> removeFromPlan(plans.getTomorrowDate()));
         renderChildren();
     }
 
@@ -96,11 +89,17 @@ public class TaskDetailsActivity extends AppCompatActivity {
                         Integer.parseInt(parts[2]));
             }
         }
-        new DatePickerDialog(this, (picker, year, month, day) -> {
+        DatePickerDialog picker = new DatePickerDialog(this, (dialog, year, month, day) -> {
             dueDate = String.format(java.util.Locale.US, "%04d-%02d-%02d",
                     year, month + 1, day);
             updateDeadlineLabel();
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+        picker.setButton(DialogInterface.BUTTON_NEUTRAL, getString(R.string.action_clear),
+                (dialog, which) -> {
+                    dueDate = null;
+                    updateDeadlineLabel();
+                });
+        picker.show();
     }
 
     private void updateDeadlineLabel() {
