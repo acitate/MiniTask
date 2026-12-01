@@ -45,7 +45,6 @@ public class CalendarFragment extends Fragment {
     private View popupAnchor;
     private PopupWindow popupWindow;
     private Dialog bottomSheet;
-    private float touchX;
     private TaskService taskService;
     private DailyPlanService planService;
 
@@ -61,23 +60,10 @@ public class CalendarFragment extends Fragment {
             month.setTimeInMillis(state.getLong("calendar_month", month.getTimeInMillis()));
             selectedDate = state.getString("calendar_selected");
         }
-        root = new LinearLayout(requireContext());
+        root = new SwipeCalendarLayout(requireContext());
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(16), dp(16), dp(12));
         root.setBackgroundColor(color(R.color.content_background));
-        root.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) touchX = event.getX();
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                float delta = event.getX() - touchX;
-                if (Math.abs(delta) > dp(64)) {
-                    dismissPopup();
-                    month.add(Calendar.MONTH, delta < 0 ? 1 : -1);
-                    render();
-                    return true;
-                }
-            }
-            return false;
-        });
         render();
         return root;
     }
@@ -251,4 +237,32 @@ public class CalendarFragment extends Fragment {
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + .5f); }
     private String iso(Calendar date) { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime()); }
     private void dismissPopup() { if (popupWindow != null) { popupWindow.dismiss(); popupWindow = null; } if (bottomSheet != null) { bottomSheet.dismiss(); bottomSheet = null; } }
+
+    private class SwipeCalendarLayout extends LinearLayout {
+        private float downX;
+        private float downY;
+        private boolean horizontalSwipe;
+
+        SwipeCalendarLayout(android.content.Context context) { super(context); }
+
+        @Override public boolean onInterceptTouchEvent(MotionEvent event) {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                downX = event.getX(); downY = event.getY(); horizontalSwipe = false;
+            } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
+                float dx = event.getX() - downX, dy = event.getY() - downY;
+                horizontalSwipe = Math.abs(dx) > dp(18) && Math.abs(dx) > Math.abs(dy);
+                if (horizontalSwipe) return true;
+            }
+            return super.onInterceptTouchEvent(event);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            if (event.getAction() == MotionEvent.ACTION_UP && horizontalSwipe) {
+                float dx = event.getX() - downX;
+                shiftMonth(dx < 0 ? 1 : -1);
+                return true;
+            }
+            return true;
+        }
+    }
 }
