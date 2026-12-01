@@ -11,6 +11,14 @@
     <string name="nav_tomorrow">Tomorrow</string>
     <string name="nav_long_term">Long-term</string>
     <string name="nav_all">All</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_planned">Planned tasks</string>
+    <string name="calendar_deadlines">Deadlines</string>
+    <string name="calendar_empty">None</string>
+    <string name="calendar_open">Open</string>
+    <string name="calendar_completed">Completed</string>
+    <string name="calendar_expired">Expired</string>
 
     <!-- Section headers -->
     <string name="section_open_tasks">Open tasks</string>

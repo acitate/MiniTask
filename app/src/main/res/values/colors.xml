@@ -67,6 +67,7 @@
     <color name="success">@color/success_light</color>
     <color name="separator">@color/separator_light</color>
     <color name="task_sections_surface">@color/task_sections_surface_light</color>
+    <color name="popover_background">@color/popover_background_light</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

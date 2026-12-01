@@ -21,6 +21,7 @@ import com.minitask.ui.screens.AllTasksFragment;
 import com.minitask.ui.screens.LongTermFragment;
 import com.minitask.ui.screens.TodayFragment;
 import com.minitask.ui.screens.TomorrowFragment;
+import com.minitask.ui.screens.CalendarFragment;
 
 /**
  * Main activity hosting the four primary views and the navigation drawer.
@@ -54,12 +55,37 @@ public class MainActivity extends AppCompatActivity {
         drawerToggle.syncState();
 
         setupDrawerThemeControls();
+        setupCalendarDrawerEntry();
         configureDrawerWidth();
         if (savedInstanceState != null) {
             selectedDestination = savedInstanceState.getInt(
                     STATE_SELECTED_DESTINATION, R.id.nav_today);
         }
         setupBottomNavigation();
+        if (selectedDestination == R.id.nav_calendar) selectFragment(R.id.nav_calendar);
+    }
+
+    private void setupCalendarDrawerEntry() {
+        android.widget.FrameLayout container = findViewById(R.id.drawer_content_container);
+        android.widget.TextView calendar = new android.widget.TextView(this);
+        calendar.setText(R.string.nav_calendar);
+        calendar.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary_text));
+        calendar.setTextSize(16);
+        calendar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        calendar.setPadding(dp(20), 0, dp(16), 0);
+        calendar.setBackgroundResource(android.R.drawable.list_selector_background);
+        calendar.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_calendar, 0, 0, 0);
+        calendar.setCompoundDrawablePadding(dp(16));
+        container.addView(calendar, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+        calendar.setOnClickListener(v -> {
+            selectFragment(R.id.nav_calendar);
+            drawerLayout.closeDrawer(GravityCompat.START);
+        });
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void setupDrawerThemeControls() {
@@ -109,7 +135,10 @@ public class MainActivity extends AppCompatActivity {
         selectedDestination = id;
         Fragment fragment;
         String tag;
-        if (id == R.id.nav_today) {
+        if (id == R.id.nav_calendar) {
+            fragment = new CalendarFragment();
+            tag = CalendarFragment.class.getSimpleName();
+        } else if (id == R.id.nav_today) {
             fragment = new TodayFragment();
             tag = TodayFragment.class.getSimpleName();
         } else if (id == R.id.nav_tomorrow) {
@@ -129,7 +158,8 @@ public class MainActivity extends AppCompatActivity {
 
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
-            actionBar.setTitle(id == R.id.nav_today ? R.string.nav_today
+            actionBar.setTitle(id == R.id.nav_calendar ? R.string.nav_calendar
+                    : id == R.id.nav_today ? R.string.nav_today
                     : id == R.id.nav_tomorrow ? R.string.nav_tomorrow
                     : id == R.id.nav_long_term ? R.string.nav_long_term : R.string.nav_all);
         }

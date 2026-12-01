@@ -14,4 +14,5 @@
     <color name="success">@color/success_dark</color>
     <color name="separator">@color/separator_dark</color>
     <color name="task_sections_surface">@color/task_sections_surface_dark</color>
+    <color name="popover_background">@color/popover_background_dark</color>
 </resources>
