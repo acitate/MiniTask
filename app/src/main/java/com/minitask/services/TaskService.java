@@ -45,6 +45,31 @@ public class TaskService {
                 ? TaskState.EXPIRED : TaskState.OPEN;
     }
 
+    /** Resolves task status as of a local calendar date for historical calendar entries. */
+    public TaskState getTaskStateOn(Task task, String date) {
+        String completedDate = completionLocalDate(task);
+        if (task.isCompleted() && (completedDate != null
+                ? completedDate.compareTo(date) <= 0 : date.compareTo(getTodayDate()) >= 0)) {
+            return TaskState.COMPLETED;
+        }
+        return task.getDueDate() != null && task.getDueDate().compareTo(date) < 0
+                ? TaskState.EXPIRED : TaskState.OPEN;
+    }
+
+    private String completionLocalDate(Task task) {
+        if (task.getCompletedAt() == null) return null;
+        try {
+            SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+            utc.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date completedAt = utc.parse(task.getCompletedAt());
+            SimpleDateFormat local = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            local.setTimeZone(TimeZone.getDefault());
+            return completedAt == null ? null : local.format(completedAt);
+        } catch (java.text.ParseException ignored) {
+            return null;
+        }
+    }
+
     public String getTodayDate() { return dateProvider.today(); }
 
     /**

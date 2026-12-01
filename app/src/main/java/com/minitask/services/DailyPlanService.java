@@ -65,6 +65,13 @@ public class DailyPlanService {
                 ? TaskState.EXPIRED : TaskState.OPEN;
     }
 
+    /** Resolves a manual assignment's status as it stood on the selected calendar date. */
+    public TaskState getAssignmentStateOn(Task task, String planDate, String selectedDate) {
+        TaskState taskState = taskService.getTaskStateOn(task, selectedDate);
+        if (taskState != TaskState.OPEN) return taskState;
+        return planDate.compareTo(selectedDate) < 0 ? TaskState.EXPIRED : TaskState.OPEN;
+    }
+
     /**
      * Creates a new task and assigns it to a specific date.
      * This is for daily-only tasks (isLongTerm = false).

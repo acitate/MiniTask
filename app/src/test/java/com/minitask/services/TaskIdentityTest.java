@@ -3,6 +3,9 @@ package com.minitask.services;
 import static org.junit.Assert.*;
 
 import com.minitask.models.Task;
+import com.minitask.models.DailyPlanItem;
+import com.minitask.database.DailyPlanRepository;
+import com.minitask.database.TaskRepository;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -83,7 +86,7 @@ public class TaskIdentityTest {
         List<Task> longTermTasks = taskService.getLongTermTasks();
         boolean foundCompleted = false;
         for (Task task : longTermTasks) {
-            if (task.getId().equals(subtask.getId())) {
+            if (task.getId() == subtask.getId()) {
                 foundCompleted = true;
                 assertTrue(task.isCompleted());
             }

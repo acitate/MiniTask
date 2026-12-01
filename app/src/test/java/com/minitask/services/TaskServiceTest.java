@@ -47,7 +47,7 @@ public class TaskServiceTest {
         
         assertNotNull(subtask);
         assertEquals("Subtask", subtask.getTitle());
-        assertEquals(parent.getId(), subtask.getParentId());
+        assertEquals(parent.getId(), subtask.getParentId().intValue());
         assertTrue(subtask.isLongTerm()); // Inherits from parent
         assertEquals("Notes", subtask.getNotes());
         assertEquals("2024-12-31", subtask.getDueDate());
@@ -116,6 +116,18 @@ public class TaskServiceTest {
         Task task = service.createTask("No deadline", null, null, null, true);
         today[0] = "2030-01-01";
         assertEquals(TaskState.OPEN, service.getTaskState(task));
+    }
+
+    @Test
+    public void historicalTaskStateUsesCompletionDateAndInclusiveDeadline() {
+        TaskService service = new TaskService(mockTaskRepository, () -> "2024-11-30");
+        Task completed = new Task(90, null, "Historical", null, true, "2024-11-20", true,
+                "2024-11-01T00:00:00Z", "2024-11-25T12:00:00Z", "2024-11-01T00:00:00Z",
+                "2024-11-25T12:00:00Z");
+
+        assertEquals(TaskState.EXPIRED, service.getTaskStateOn(completed, "2024-11-24"));
+        assertEquals(TaskState.COMPLETED, service.getTaskStateOn(completed, "2024-11-25"));
+        assertEquals(TaskState.COMPLETED, service.getTaskStateOn(completed, "2024-11-26"));
     }
 
     @Test

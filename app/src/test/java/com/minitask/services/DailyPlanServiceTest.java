@@ -155,6 +155,22 @@ public class DailyPlanServiceTest {
                 dailyPlanService.getAssignmentState(completed, "2024-11-17"));
     }
 
+    @Test
+    public void historicalAssignmentStatusIsResolvedOnSelectedDate() {
+        mockTaskService.setToday("2024-11-20");
+        Task task = mockTaskService.createTask("Historical", null, null, null, true);
+        dailyPlanService.addExistingTask(task.getId(), "2024-11-17");
+        assertEquals(TaskState.OPEN, dailyPlanService.getAssignmentStateOn(
+                task, "2024-11-17", "2024-11-17"));
+        assertEquals(TaskState.EXPIRED, dailyPlanService.getAssignmentStateOn(
+                task, "2024-11-17", "2024-11-18"));
+        Task completed = mockTaskService.setTaskCompleted(task.getId(), true);
+        assertEquals(TaskState.COMPLETED, dailyPlanService.getAssignmentStateOn(
+                completed, "2024-11-17", "2024-11-20"));
+        assertEquals(TaskState.EXPIRED, dailyPlanService.getAssignmentStateOn(
+                completed, "2024-11-17", "2024-11-18"));
+    }
+
     // Mock implementations
     private static class MockDailyPlanRepository extends com.minitask.database.DailyPlanRepository {
         private final Map<String, List<DailyPlanItem>> planItemsByDate = new HashMap<>();
