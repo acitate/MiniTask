@@ -25,6 +25,7 @@ import com.minitask.database.TaskRepository;
 import com.minitask.models.Task;
 import com.minitask.models.TaskState;
 import com.minitask.services.DailyPlanService;
+import com.minitask.widget.TodayTasksWidgetProvider;
 import com.minitask.services.TaskService;
 import com.minitask.ui.adapters.TaskAdapter;
 
@@ -224,6 +225,7 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         expiredRecycler.setVisibility(hasExpired && expiredExpanded ? View.VISIBLE : View.GONE);
         expiredHeaderContainer.setVisibility(hasExpired ? View.VISIBLE : View.GONE);
         expiredSeparator.setVisibility(hasExpired && (hasOpen || hasCompleted) ? View.VISIBLE : View.GONE);
+        TodayTasksWidgetProvider.refreshAll(requireContext());
     }
 
     @Override

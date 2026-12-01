@@ -1,6 +1,10 @@
 package com.minitask.ui;
 
 import android.os.Bundle;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.app.PendingIntent;
 import android.view.View;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -22,6 +26,7 @@ import com.minitask.ui.screens.LongTermFragment;
 import com.minitask.ui.screens.TodayFragment;
 import com.minitask.ui.screens.TomorrowFragment;
 import com.minitask.ui.screens.CalendarFragment;
+import com.minitask.widget.TodayTasksWidgetProvider;
 
 /**
  * Main activity hosting the four primary views and the navigation drawer.
@@ -56,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
 
         setupDrawerThemeControls();
         setupCalendarDrawerEntry();
+        setupAddWidgetEntry();
         configureDrawerWidth();
         if (savedInstanceState != null) {
             selectedDestination = savedInstanceState.getInt(
@@ -82,6 +88,49 @@ public class MainActivity extends AppCompatActivity {
             selectFragment(R.id.nav_calendar);
             drawerLayout.closeDrawer(GravityCompat.START);
         });
+    }
+
+    private void setupAddWidgetEntry() {
+        android.widget.FrameLayout container = findViewById(R.id.drawer_content_container);
+        android.widget.TextView addWidget = new android.widget.TextView(this);
+        addWidget.setText(R.string.action_add_widget);
+        addWidget.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary_text));
+        addWidget.setTextSize(16);
+        addWidget.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        addWidget.setPadding(dp(20), 0, dp(16), 0);
+        addWidget.setBackgroundResource(android.R.drawable.list_selector_background);
+        addWidget.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_today, 0, 0, 0);
+        addWidget.setCompoundDrawablePadding(dp(16));
+        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        params.topMargin = dp(52);
+        container.addView(addWidget, params);
+        addWidget.setOnClickListener(v -> {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                AppWidgetManager manager = AppWidgetManager.getInstance(this);
+                ComponentName provider = new ComponentName(this, TodayTasksWidgetProvider.class);
+                if (manager.isRequestPinAppWidgetSupported()) {
+                    Intent callback = new Intent(this, TodayTasksWidgetProvider.class);
+                    callback.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                    PendingIntent result = PendingIntent.getBroadcast(this, 0, callback,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    manager.requestPinAppWidget(provider, null, result);
+                } else {
+                    android.widget.Toast.makeText(this, R.string.widget_add_from_launcher,
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+            } else {
+                android.widget.Toast.makeText(this, R.string.widget_add_from_launcher,
+                        android.widget.Toast.LENGTH_LONG).show();
+            }
+            drawerLayout.closeDrawer(GravityCompat.START);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        TodayTasksWidgetProvider.refreshAll(this);
     }
 
     private int dp(int value) {
