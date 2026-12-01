@@ -26,6 +26,8 @@ public class TaskServiceTest {
         Task task = taskService.createTask("Test Task", null, null, null, true);
         assertNotNull(task);
         assertEquals("Test Task", task.getTitle());
+        assertNotNull(task.getAddedAt());
+        assertEquals(task.getCreatedAt(), task.getAddedAt());
         assertTrue(task.isLongTerm());
         assertFalse(task.isCompleted());
     }
@@ -55,9 +57,17 @@ public class TaskServiceTest {
     public void testSetTaskCompleted() {
         Task task = taskService.createTask("Test", null, null, null, true);
         assertFalse(task.isCompleted());
+        assertNull(task.getCompletedAt());
         
         Task updatedTask = taskService.setTaskCompleted(task.getId(), true);
         assertTrue(updatedTask.isCompleted());
+        assertNotNull(updatedTask.getCompletedAt());
+        String firstCompletion = updatedTask.getCompletedAt();
+        Task reopened = taskService.setTaskCompleted(task.getId(), false);
+        assertNull(reopened.getCompletedAt());
+        Task completedAgain = taskService.setTaskCompleted(task.getId(), true);
+        assertNotNull(completedAgain.getCompletedAt());
+        assertNotEquals(firstCompletion, completedAgain.getCompletedAt());
     }
 
     @Test
@@ -146,6 +156,7 @@ public class TaskServiceTest {
     private static class MockTaskRepository extends com.minitask.database.TaskRepository {
         private final java.util.Map<Integer, Task> tasks = new java.util.HashMap<>();
         private int nextId = 1;
+        private int updateSecond = 1;
 
         public MockTaskRepository() {
             super(null); // Not used in tests
@@ -163,7 +174,9 @@ public class TaskServiceTest {
                 dueDate,
                 isCompleted,
                 "2024-01-01T10:00:00Z",
-                "2024-01-01T10:00:00Z"
+                "2024-01-01T10:00:00Z",
+                "2024-01-01T10:00:00Z",
+                isCompleted ? "2024-01-01T10:00:00Z" : null
             );
             tasks.put(task.getId(), task);
             return task;
@@ -201,7 +214,11 @@ public class TaskServiceTest {
                 dueDate != null ? dueDate : oldTask.getDueDate(),
                 isCompleted != null ? isCompleted : oldTask.isCompleted(),
                 oldTask.getCreatedAt(),
-                "2024-01-01T11:00:00Z"
+                "2024-01-01T11:00:00Z",
+                oldTask.getAddedAt(),
+                isCompleted == null ? oldTask.getCompletedAt()
+                        : (isCompleted ? (oldTask.isCompleted() ? oldTask.getCompletedAt()
+                        : String.format(java.util.Locale.US, "2024-01-01T11:00:%02dZ", updateSecond++)) : null)
             );
             tasks.put(taskId, updatedTask);
             return updatedTask;
@@ -214,7 +231,7 @@ public class TaskServiceTest {
             Task updated = new Task(oldTask.getId(), oldTask.getParentId(), title,
                     notes == null || notes.isEmpty() ? null : notes, oldTask.isLongTerm(),
                     dueDate, oldTask.isCompleted(), oldTask.getCreatedAt(),
-                    "2024-01-01T11:00:00Z");
+                    "2024-01-01T11:00:00Z", oldTask.getAddedAt(), oldTask.getCompletedAt());
             tasks.put(taskId, updated);
             return updated;
         }

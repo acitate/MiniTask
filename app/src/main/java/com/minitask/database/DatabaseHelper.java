@@ -13,7 +13,7 @@ import androidx.annotation.NonNull;
 public class DatabaseHelper extends SQLiteOpenHelper {
     
     private static final String DATABASE_NAME = "minitask.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Table names
     public static final String TABLE_TASKS = "tasks";
@@ -29,6 +29,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COLUMN_IS_COMPLETED = "is_completed";
     public static final String COLUMN_CREATED_AT = "created_at";
     public static final String COLUMN_UPDATED_AT = "updated_at";
+    public static final String COLUMN_ADDED_AT = "added_at";
+    public static final String COLUMN_COMPLETED_AT = "completed_at";
 
     // Daily plan item table columns
     public static final String COLUMN_ITEM_ID = "id";
@@ -47,9 +49,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(@NonNull SQLiteDatabase db, int oldVersion, int newVersion) {
-        // For future migrations
         if (oldVersion < 1) {
             createTables(db);
+        }
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN " + COLUMN_ADDED_AT + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN " + COLUMN_COMPLETED_AT + " TEXT NULL");
+            // Timestamps use UTC ISO 8601: yyyy-MM-dd'T'HH:mm:ss'Z'.
+            db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COLUMN_ADDED_AT + " = " + COLUMN_CREATED_AT
+                    + " WHERE " + COLUMN_CREATED_AT + " IS NOT NULL");
+            db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COLUMN_ADDED_AT
+                    + " = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE " + COLUMN_ADDED_AT + " IS NULL");
+            // No reliable historical completion timestamp exists in schema v1.
         }
     }
 
@@ -70,6 +81,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COLUMN_IS_COMPLETED + " INTEGER NOT NULL DEFAULT 0 CHECK (" + COLUMN_IS_COMPLETED + " IN (0, 1))," +
                 COLUMN_CREATED_AT + " TEXT NOT NULL," +
                 COLUMN_UPDATED_AT + " TEXT NOT NULL," +
+                COLUMN_ADDED_AT + " TEXT NOT NULL," +
+                COLUMN_COMPLETED_AT + " TEXT NULL," +
                 "CHECK (" + COLUMN_PARENT_ID + " IS NULL OR " + COLUMN_PARENT_ID + " != " + COLUMN_TASK_ID + ")" +
                 ");");
 

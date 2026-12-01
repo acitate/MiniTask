@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.minitask.R;
 import com.minitask.models.Task;
 import com.minitask.models.TaskState;
+import com.minitask.services.TaskTimestampFormatter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -154,6 +155,14 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         boolean completed = item.state == TaskState.COMPLETED;
         boolean expired = item.state == TaskState.EXPIRED;
         holder.checkbox.setChecked(completed);
+        String completionDate = completed
+                ? TaskTimestampFormatter.completionDate(task.getCompletedAt()) : null;
+        if (completionDate == null) {
+            holder.completedDate.setVisibility(View.GONE);
+        } else {
+            holder.completedDate.setText(completionDate);
+            holder.completedDate.setVisibility(View.VISIBLE);
+        }
 
         if (completed) {
             holder.title.setPaintFlags(holder.title.getPaintFlags()
@@ -214,6 +223,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         final CheckBox checkbox;
         final TextView title;
         final TextView dueDate;
+        final TextView completedDate;
         final ImageButton expandIndicator;
 
         TaskViewHolder(@NonNull View itemView) {
@@ -221,6 +231,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             checkbox = itemView.findViewById(R.id.task_checkbox);
             title = itemView.findViewById(R.id.task_title);
             dueDate = itemView.findViewById(R.id.task_due_date);
+            completedDate = itemView.findViewById(R.id.task_completed_date);
             expandIndicator = itemView.findViewById(R.id.task_expand_indicator);
         }
     }

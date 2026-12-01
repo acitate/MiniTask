@@ -63,6 +63,8 @@ public class TaskRepository {
             String now = dateFormat.format(new Date());
             values.put(DatabaseHelper.COLUMN_CREATED_AT, now);
             values.put(DatabaseHelper.COLUMN_UPDATED_AT, now);
+            values.put(DatabaseHelper.COLUMN_ADDED_AT, now);
+            if (isCompleted) values.put(DatabaseHelper.COLUMN_COMPLETED_AT, now);
 
             long taskId = db.insert(DatabaseHelper.TABLE_TASKS, null, values);
             if (taskId == -1) {
@@ -184,6 +186,19 @@ public class TaskRepository {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try {
+            boolean wasCompleted = false;
+            if (isCompleted != null) {
+                Cursor current = db.query(DatabaseHelper.TABLE_TASKS,
+                        new String[]{DatabaseHelper.COLUMN_IS_COMPLETED},
+                        DatabaseHelper.COLUMN_TASK_ID + " = ?",
+                        new String[]{String.valueOf(taskId)}, null, null, null);
+                try {
+                    if (!current.moveToFirst()) return null;
+                    wasCompleted = current.getInt(0) == 1;
+                } finally {
+                    current.close();
+                }
+            }
             ContentValues values = new ContentValues();
             if (title != null) {
                 values.put(DatabaseHelper.COLUMN_TITLE, title);
@@ -199,6 +214,11 @@ public class TaskRepository {
             }
             if (isCompleted != null) {
                 values.put(DatabaseHelper.COLUMN_IS_COMPLETED, isCompleted ? 1 : 0);
+                if (!isCompleted) {
+                    values.putNull(DatabaseHelper.COLUMN_COMPLETED_AT);
+                } else if (!wasCompleted) {
+                    values.put(DatabaseHelper.COLUMN_COMPLETED_AT, dateFormat.format(new Date()));
+                }
             }
             values.put(DatabaseHelper.COLUMN_UPDATED_AT, dateFormat.format(new Date()));
 
@@ -317,9 +337,13 @@ public class TaskRepository {
         
         String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_CREATED_AT));
         String updatedAt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UPDATED_AT));
+        String addedAt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ADDED_AT));
+        int completedAtIndex = cursor.getColumnIndex(DatabaseHelper.COLUMN_COMPLETED_AT);
+        String completedAt = completedAtIndex >= 0 && !cursor.isNull(completedAtIndex)
+                ? cursor.getString(completedAtIndex) : null;
 
         return new Task(id, parentId, title, notes, isLongTerm, dueDate, 
-                       isCompleted, createdAt, updatedAt);
+                       isCompleted, createdAt, updatedAt, addedAt, completedAt);
     }
 
     /**

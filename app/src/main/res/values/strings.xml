@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="details_added_at">Added %1$s</string>
+    <string name="details_completed_at">Completed %1$s</string>
     <string name="app_name">MiniTask</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>

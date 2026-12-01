@@ -16,6 +16,7 @@ import com.minitask.database.TaskRepository;
 import com.minitask.models.Task;
 import com.minitask.services.DailyPlanService;
 import com.minitask.services.TaskService;
+import com.minitask.services.TaskTimestampFormatter;
 
 import java.util.Calendar;
 
@@ -48,6 +49,15 @@ public class TaskDetailsActivity extends AppCompatActivity {
         if (task == null) { finish(); return; }
         titleInput.setText(task.getTitle());
         notesInput.setText(task.getNotes());
+        TextView addedAt = findViewById(R.id.details_added_at);
+        String addedAtText = TaskTimestampFormatter.dateTime(task.getAddedAt());
+        if (addedAtText != null) addedAt.setText(getString(R.string.details_added_at, addedAtText));
+        TextView completedAt = findViewById(R.id.details_completed_at);
+        String completedAtText = TaskTimestampFormatter.dateTime(task.getCompletedAt());
+        if (completedAtText != null) {
+            completedAt.setText(getString(R.string.details_completed_at, completedAtText));
+            completedAt.setVisibility(android.view.View.VISIBLE);
+        }
         dueDate = task.getDueDate();
         updateDeadlineLabel();
 
