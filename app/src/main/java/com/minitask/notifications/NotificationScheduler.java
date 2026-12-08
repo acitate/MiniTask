@@ -122,7 +122,8 @@ public class NotificationScheduler {
         Plan best = null;
         for (Task task : taskService.getAllTasks()) {
             if (!isRemindable(task)) continue;
-            String reminderDate = clock.addDays(task.getDueDate(), -1);
+            String reminderDate = shiftOrNull(task.getDueDate(), -1);
+            if (reminderDate == null) continue;
             if (reminderDate.compareTo(delivered) <= 0) continue;
             long at = clock.at(reminderDate, time);
             if (at <= now) continue;
@@ -151,6 +152,17 @@ public class NotificationScheduler {
         return reminded;
     }
 
+    /** Shifts a stored yyyy-MM-dd date, or returns null for an unparseable value. */
+    @Nullable
+    private String shiftOrNull(@Nullable String date, int days) {
+        if (date == null || date.isEmpty()) return null;
+        try {
+            return clock.addDays(date, days);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     private boolean isRemindable(Task task) {
         return task.getDueDate() != null && !task.isCompleted()
                 && taskService.getTaskState(task) == TaskState.OPEN;
@@ -164,9 +176,26 @@ public class NotificationScheduler {
             notifier.cancelPlanReminder();
             return;
         }
+        refreshShownPlanReminder();
         Plan next = nextPlanReminder();
         if (next == null) alarms.cancel(AlarmScheduler.Kind.DAILY_PLAN);
         else alarms.schedule(AlarmScheduler.Kind.DAILY_PLAN, next.triggerAt, next.reminderDate);
+    }
+
+    /**
+     * Keeps an already-shown plan reminder truthful: tasks removed from the plan or
+     * completed since it was posted disappear, and it is withdrawn once its day has passed.
+     */
+    private void refreshShownPlanReminder() {
+        if (!notifier.isPlanReminderShowing()) return;
+        String shownDate = shiftOrNull(prefs.getLastPlanReminderDate(), 1);
+        if (shownDate == null || shownDate.compareTo(clock.today()) < 0) {
+            notifier.cancelPlanReminder();
+            return;
+        }
+        List<Task> open = overview.getOpenTasksForDate(shownDate);
+        if (open.isEmpty()) notifier.cancelPlanReminder();
+        else notifier.updatePlanReminder(shownDate, open);
     }
 
     /** Earliest future evening-before reminder for a date that has open planned tasks. */
@@ -179,7 +208,8 @@ public class NotificationScheduler {
         Plan best = null;
         for (String planDate : planService.getAllPlanDates()) {
             if (planDate.compareTo(today) <= 0) continue;
-            String reminderDate = clock.addDays(planDate, -1);
+            String reminderDate = shiftOrNull(planDate, -1);
+            if (reminderDate == null) continue;
             if (reminderDate.compareTo(delivered) <= 0) continue;
             long at = clock.at(reminderDate, time);
             if (at <= now || (best != null && at >= best.triggerAt)) continue;

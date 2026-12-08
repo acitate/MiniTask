@@ -258,6 +258,37 @@ public class NotificationSchedulerTest {
         assertNull(notifier.planReminderTasks);
     }
 
+    @Test
+    public void shownPlanReminderFollowsLaterPlanChangesAndExpires() {
+        prefs.setPlanEnabled(true);
+        Task a = data.tasks.createTask("A", null, null, null, true);
+        Task b = data.tasks.createTask("B", null, null, null, true);
+        data.plans.assignToDate(a.getId(), "2025-05-13");
+        data.plans.assignToDate(b.getId(), "2025-05-13");
+        clock.set(2025, 5, 12, 20, 0);
+        scheduler.onPlanAlarm("2025-05-12");
+        assertEquals(2, notifier.planReminderTasks.size());
+
+        data.plans.removeTaskFromDate(a.getId(), "2025-05-13");
+        scheduler.reconcile();
+        assertEquals(1, notifier.planReminderTasks.size());
+        assertEquals(1, notifier.planPosts); // refreshed in place, not re-alerted
+
+        clock.set(2025, 5, 14, 7, 0);
+        scheduler.reconcile();
+        assertNull(notifier.planReminderTasks);
+    }
+
+    @Test
+    public void unparseableStoredDateDoesNotBreakScheduling() {
+        data.tasks.createTask("Bad date", null, null, "2025-02-30", true);
+        data.tasks.createTask("Good", null, null, "2025-05-20", true);
+
+        scheduler.reconcile();
+
+        assertEquals("2025-05-19", alarms.get(Kind.DEADLINE).reminderDate);
+    }
+
     // ---- Persistent summary -------------------------------------------------------------
 
     @Test

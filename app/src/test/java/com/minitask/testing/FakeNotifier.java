@@ -35,5 +35,10 @@ public class FakeNotifier implements Notifier {
         planReminderTasks = new ArrayList<>(tasks);
         planPosts++;
     }
+    @Override public void updatePlanReminder(String date, List<Task> tasks) {
+        planReminderDate = date;
+        planReminderTasks = new ArrayList<>(tasks);
+    }
+    @Override public boolean isPlanReminderShowing() { return planReminderTasks != null; }
     @Override public void cancelPlanReminder() { planReminderDate = null; planReminderTasks = null; }
 }

@@ -148,6 +148,25 @@ class SystemNotifier implements Notifier {
 
     @Override
     public void showPlanReminder(@NonNull String planDate, @NonNull List<Task> tasks) {
+        postPlanReminder(tasks, false);
+    }
+
+    @Override
+    public void updatePlanReminder(@NonNull String planDate, @NonNull List<Task> tasks) {
+        postPlanReminder(tasks, true);
+    }
+
+    @Override
+    public boolean isPlanReminderShowing() {
+        NotificationManager system = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (system == null) return false;
+        for (StatusBarNotification posted : system.getActiveNotifications()) {
+            if (posted.getTag() == null && posted.getId() == ID_PLAN) return true;
+        }
+        return false;
+    }
+
+    private void postPlanReminder(@NonNull List<Task> tasks, boolean silentUpdate) {
         if (!canPost(context) || tasks.isEmpty()) return;
         String text = context.getResources().getQuantityString(R.plurals.notification_plan_count,
                 tasks.size(), tasks.size());
@@ -166,6 +185,8 @@ class SystemNotifier implements Notifier {
                 .setStyle(style)
                 .setContentIntent(openApp(null))
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setSilent(silentUpdate)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER);
         notify(null, ID_PLAN, builder);
     }

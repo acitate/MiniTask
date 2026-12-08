@@ -24,5 +24,10 @@ public interface Notifier {
 
     void showPlanReminder(@NonNull String planDate, @NonNull List<Task> tasks);
 
+    /** Silently refreshes a plan reminder that is already showing. */
+    void updatePlanReminder(@NonNull String planDate, @NonNull List<Task> tasks);
+
+    boolean isPlanReminderShowing();
+
     void cancelPlanReminder();
 }
