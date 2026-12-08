@@ -81,6 +81,15 @@
     <string name="theme_dark_mode">Dark mode</string>
     <string name="theme_title">Theme</string>
 
+    <!-- Notification settings -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_persistent">Persistent daily notification</string>
+    <string name="notifications_deadlines">Deadline reminders</string>
+    <string name="notifications_deadline_time">Reminder time</string>
+    <string name="notifications_plan">Daily-plan reminders</string>
+    <string name="notifications_plan_time">Reminder time</string>
+    <string name="notifications_permission_denied">Notifications are turned off for MiniTask in system settings</string>
+
     <!-- Drawer -->
     <string name="drawer_header_title">MiniTask</string>
     <string name="drawer_empty_hint">Navigation options will appear here</string>

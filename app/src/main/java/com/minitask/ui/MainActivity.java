@@ -26,6 +26,8 @@ import com.minitask.ui.screens.LongTermFragment;
 import com.minitask.ui.screens.TodayFragment;
 import com.minitask.ui.screens.TomorrowFragment;
 import com.minitask.ui.screens.CalendarFragment;
+import com.minitask.notifications.NotificationPreferences;
+import com.minitask.notifications.NotificationSystem;
 import com.minitask.sync.DataSync;
 import com.minitask.widget.TodayTasksWidgetProvider;
 
@@ -44,6 +46,16 @@ public class MainActivity extends AppCompatActivity {
     private ActionBarDrawerToggle drawerToggle;
     private ThemeManager themeManager;
     private int selectedDestination = R.id.nav_today;
+    private NotificationPreferences notificationPreferences;
+    private final androidx.activity.result.ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+                    granted -> {
+                        if (!granted && notificationPreferences != null && notificationPreferences.anyEnabled()) {
+                            android.widget.Toast.makeText(this, R.string.notifications_permission_denied,
+                                    android.widget.Toast.LENGTH_LONG).show();
+                        }
+                        DataSync.onDataChanged(this);
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
         drawerToggle.syncState();
 
         setupDrawerThemeControls();
+        setupNotificationSettings();
         setupCalendarDrawerEntry();
         setupAddWidgetEntry();
         configureDrawerWidth();
@@ -182,6 +195,84 @@ public class MainActivity extends AppCompatActivity {
             themeManager.apply();
             recreate();
         });
+    }
+
+    private void setupNotificationSettings() {
+        notificationPreferences = NotificationPreferences.from(this);
+        SwitchCompat persistent = findViewById(R.id.notify_persistent_switch);
+        SwitchCompat deadline = findViewById(R.id.notify_deadline_switch);
+        SwitchCompat plan = findViewById(R.id.notify_plan_switch);
+        persistent.setChecked(notificationPreferences.isPersistentEnabled());
+        deadline.setChecked(notificationPreferences.isDeadlineEnabled());
+        plan.setChecked(notificationPreferences.isPlanEnabled());
+        updateReminderTimeRows();
+
+        persistent.setOnCheckedChangeListener((v, on) -> {
+            notificationPreferences.setPersistentEnabled(on);
+            onNotificationSettingChanged(on);
+        });
+        deadline.setOnCheckedChangeListener((v, on) -> {
+            notificationPreferences.setDeadlineEnabled(on);
+            onNotificationSettingChanged(on);
+        });
+        plan.setOnCheckedChangeListener((v, on) -> {
+            notificationPreferences.setPlanEnabled(on);
+            onNotificationSettingChanged(on);
+        });
+        findViewById(R.id.notify_deadline_time_row).setOnClickListener(v ->
+                pickReminderTime(notificationPreferences.getDeadlineTime(), minutes -> notificationPreferences.setDeadlineTime(minutes)));
+        findViewById(R.id.notify_plan_time_row).setOnClickListener(v ->
+                pickReminderTime(notificationPreferences.getPlanTime(), minutes -> notificationPreferences.setPlanTime(minutes)));
+
+        // Ask once on first launch since deadline reminders are on by default.
+        if (notificationPreferences.anyEnabled() && !notificationPreferences.wasPermissionRequested()) {
+            notificationPreferences.setPermissionRequested();
+            requestNotificationPermissionIfNeeded();
+        }
+    }
+
+    private void onNotificationSettingChanged(boolean enabled) {
+        updateReminderTimeRows();
+        if (enabled) requestNotificationPermissionIfNeeded();
+        DataSync.onDataChanged(this);
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+                && androidx.core.content.ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+        } else if (!NotificationSystem.canPost(this)) {
+            android.widget.Toast.makeText(this, R.string.notifications_permission_denied,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void updateReminderTimeRows() {
+        View deadlineRow = findViewById(R.id.notify_deadline_time_row);
+        View planRow = findViewById(R.id.notify_plan_time_row);
+        android.widget.TextView deadlineTime = findViewById(R.id.notify_deadline_time);
+        android.widget.TextView planTime = findViewById(R.id.notify_plan_time);
+        deadlineTime.setText(NotificationPreferences.formatTime(notificationPreferences.getDeadlineTime()));
+        planTime.setText(NotificationPreferences.formatTime(notificationPreferences.getPlanTime()));
+        setRowEnabled(deadlineRow, notificationPreferences.isDeadlineEnabled());
+        setRowEnabled(planRow, notificationPreferences.isPlanEnabled());
+    }
+
+    private static void setRowEnabled(View row, boolean enabled) {
+        row.setEnabled(enabled);
+        row.setAlpha(enabled ? 1f : 0.45f);
+    }
+
+    private interface MinutesSetter { void set(int minutesOfDay); }
+
+    private void pickReminderTime(int current, MinutesSetter setter) {
+        new android.app.TimePickerDialog(this, (picker, hour, minute) -> {
+            setter.set(hour * 60 + minute);
+            updateReminderTimeRows();
+            DataSync.onDataChanged(this);
+        }, current / 60, current % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
     }
 
     private void configureDrawerWidth() {
