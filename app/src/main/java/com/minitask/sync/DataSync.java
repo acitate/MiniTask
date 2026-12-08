@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.minitask.notifications.NotificationSystem;
 import com.minitask.widget.TodayTasksWidgetProvider;
 
 /**
@@ -17,5 +18,6 @@ public final class DataSync {
     public static void onDataChanged(@NonNull Context context) {
         Context app = context.getApplicationContext();
         TodayTasksWidgetProvider.refreshAll(app);
+        NotificationSystem.scheduler(app).reconcile();
     }
 }

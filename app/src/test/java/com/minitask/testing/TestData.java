@@ -14,9 +14,19 @@ public class TestData {
     public final TaskOverviewService overview;
 
     public TestData(String today) {
+        this(today, null);
+    }
+
+    /** Uses {@code dateProvider} for "today" when given, e.g. one backed by a test clock. */
+    public TestData(TaskService.DateProvider dateProvider) {
+        this(null, dateProvider);
+    }
+
+    private TestData(String today, TaskService.DateProvider dateProvider) {
         this.today = new String[]{today};
         taskRepository.attachPlans(planRepository);
-        tasks = new TaskService(taskRepository, () -> this.today[0]);
+        tasks = new TaskService(taskRepository,
+                dateProvider != null ? dateProvider : () -> this.today[0]);
         plans = new DailyPlanService(planRepository, tasks);
         overview = new TaskOverviewService(tasks, plans);
     }

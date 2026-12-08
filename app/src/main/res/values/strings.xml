@@ -98,6 +98,25 @@
         <item quantity="other">%d remaining</item>
     </plurals>
 
+    <!-- Notifications -->
+    <string name="channel_today">Today\'s tasks</string>
+    <string name="channel_deadlines">Deadline reminders</string>
+    <string name="channel_plan">Daily-plan reminders</string>
+    <string name="notification_today_title">Today\'s tasks</string>
+    <string name="notification_today_empty">Nothing left for today</string>
+    <string name="notification_more">+%1$d more</string>
+    <string name="notification_deadline_title">Upcoming deadline</string>
+    <string name="notification_due_tomorrow">Due tomorrow.</string>
+    <string name="notification_plan_title">Tomorrow\'s plan</string>
+    <plurals name="notification_tasks_remaining">
+        <item quantity="one">%d task remaining</item>
+        <item quantity="other">%d tasks remaining</item>
+    </plurals>
+    <plurals name="notification_plan_count">
+        <item quantity="one">%d task planned for tomorrow</item>
+        <item quantity="other">%d tasks planned for tomorrow</item>
+    </plurals>
+
     <!-- Errors -->
     <string name="error_title_required">Task title cannot be empty</string>
     <string name="error_task_not_found">Task not found</string>
