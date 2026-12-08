@@ -18,6 +18,7 @@ import com.minitask.models.Task;
 import com.minitask.services.DailyPlanService;
 import com.minitask.services.TaskService;
 import com.minitask.services.TaskTimestampFormatter;
+import com.minitask.sync.DataSync;
 
 import java.util.Calendar;
 
@@ -73,6 +74,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
         try {
             tasks.updateTaskDetails(taskId, titleInput.getText().toString(),
                     notesInput.getText().toString(), dueDate);
+            DataSync.onDataChanged(this);
             Toast.makeText(this, R.string.task_saved, Toast.LENGTH_SHORT).show();
             finish();
         } catch (IllegalArgumentException e) {
@@ -115,6 +117,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
                     String value = input.getText().toString().trim();
                     if (!value.isEmpty()) {
                         tasks.createSubtask(taskId, value, null, null);
+                        DataSync.onDataChanged(this);
                         renderChildren();
                     }
                 }).show();
@@ -127,6 +130,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     tasks.deleteTask(taskId);
+                    DataSync.onDataChanged(this);
                     finish();
                 }).show();
     }
@@ -149,6 +153,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
 
     private void addToPlan(String date) {
         if (plans.addExistingTask(taskId, date)) {
+            DataSync.onDataChanged(this);
             Toast.makeText(this, R.string.task_added_to_plan, Toast.LENGTH_SHORT).show();
         } else {
             Toast.makeText(this, R.string.task_already_in_plan, Toast.LENGTH_SHORT).show();
@@ -157,6 +162,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
 
     private void removeFromPlan(String date) {
         boolean removed = plans.removeTaskFromDate(taskId, date);
+        if (removed) DataSync.onDataChanged(this);
         Toast.makeText(this, removed ? R.string.task_removed_from_plan
                 : R.string.task_not_in_plan, Toast.LENGTH_SHORT).show();
     }

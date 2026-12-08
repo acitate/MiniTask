@@ -26,6 +26,7 @@ import com.minitask.ui.screens.LongTermFragment;
 import com.minitask.ui.screens.TodayFragment;
 import com.minitask.ui.screens.TomorrowFragment;
 import com.minitask.ui.screens.CalendarFragment;
+import com.minitask.sync.DataSync;
 import com.minitask.widget.TodayTasksWidgetProvider;
 
 /**
@@ -34,6 +35,10 @@ import com.minitask.widget.TodayTasksWidgetProvider;
 public class MainActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED_DESTINATION = "selected_destination";
+    /** Optional launch extra selecting the initial screen, e.g. from the widget. */
+    public static final String EXTRA_DESTINATION = "com.minitask.extra.DESTINATION";
+    public static final String DESTINATION_TODAY = "today";
+    public static final String DESTINATION_LONG_TERM = "long_term";
 
     private DrawerLayout drawerLayout;
     private ActionBarDrawerToggle drawerToggle;
@@ -66,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             selectedDestination = savedInstanceState.getInt(
                     STATE_SELECTED_DESTINATION, R.id.nav_today);
+        } else {
+            Integer requested = destinationFrom(getIntent());
+            if (requested != null) selectedDestination = requested;
         }
         setupBottomNavigation();
         if (selectedDestination == R.id.nav_calendar) selectFragment(R.id.nav_calendar);
@@ -128,9 +136,30 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Integer requested = destinationFrom(intent);
+        if (requested == null) return;
+        if (drawerLayout != null) drawerLayout.closeDrawer(GravityCompat.START);
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        bottomNav.setSelectedItemId(requested); // Fires selectFragment when the item changes.
+        if (selectedDestination != requested) selectFragment(requested);
+    }
+
+    private static Integer destinationFrom(Intent intent) {
+        if (intent == null) return null;
+        String destination = intent.getStringExtra(EXTRA_DESTINATION);
+        if (DESTINATION_TODAY.equals(destination)) return R.id.nav_today;
+        if (DESTINATION_LONG_TERM.equals(destination)) return R.id.nav_long_term;
+        return null;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        TodayTasksWidgetProvider.refreshAll(this);
+        // Reconciles widgets and notifications against the database on every app start.
+        DataSync.onDataChanged(this);
     }
 
     private int dp(int value) {
