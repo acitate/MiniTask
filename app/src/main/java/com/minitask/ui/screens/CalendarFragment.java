@@ -26,6 +26,7 @@ import com.minitask.models.Task;
 import com.minitask.models.TaskState;
 import com.minitask.services.DailyPlanService;
 import com.minitask.services.TaskService;
+import com.minitask.sync.DataSync;
 import com.minitask.ui.TaskDetailsActivity;
 
 import java.text.DateFormatSymbols;
@@ -200,8 +201,106 @@ public class CalendarFragment extends Fragment {
         List<Task> deadlines = new ArrayList<>();
         for (Task task : taskService.getAllTasks()) if (date.equals(task.getDueDate())) deadlines.add(task);
         addSection(box, getString(R.string.calendar_planned), planned, date, true);
+        if (planService.isPlanEditable(date)) {
+            TextView add = label(getString(R.string.calendar_add_task), 14, true);
+            add.setTextColor(color(R.color.accent));
+            add.setGravity(Gravity.CENTER_VERTICAL);
+            add.setMinHeight(dp(40));
+            add.setBackgroundResource(android.R.drawable.list_selector_background);
+            add.setOnClickListener(v -> showAddTaskPicker(date));
+            box.addView(add, new LinearLayout.LayoutParams(-1, -2));
+        }
         addSection(box, getString(R.string.calendar_deadlines), deadlines, date, false);
-        return box;
+        android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+        scroll.setBackgroundColor(color(R.color.popover_background));
+        scroll.addView(box);
+        return scroll;
+    }
+
+    /** Offers open tasks for the selected date plus an option to create a new one. */
+    private void showAddTaskPicker(String date) {
+        dismissPopup();
+        List<Task> available = planService.getAssignableTasks(date);
+        CharSequence[] labels = new CharSequence[available.size() + 1];
+        labels[0] = getString(R.string.calendar_new_task);
+        for (int i = 0; i < available.size(); i++) labels[i + 1] = pickerLabel(available.get(i));
+        new android.app.AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.calendar_add_to_date, date))
+                .setItems(labels, (dialog, index) -> {
+                    if (index == 0) {
+                        showNewTaskDialog(date);
+                        return;
+                    }
+                    DailyPlanService.AssignmentResult result =
+                            planService.assignToDate(available.get(index - 1).getId(), date);
+                    onPlanChanged(date, result == DailyPlanService.AssignmentResult.ASSIGNED
+                            ? 0 : assignmentError(result));
+                })
+                .setNegativeButton(R.string.action_cancel, (d, w) -> reopenDay(date))
+                .setOnCancelListener(d -> reopenDay(date))
+                .show();
+    }
+
+    private void showNewTaskDialog(String date) {
+        android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setHint(R.string.hint_title);
+        input.setSingleLine(true);
+        new android.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.calendar_new_task)
+                .setView(input)
+                .setPositiveButton(R.string.action_save, (d, w) -> {
+                    String title = input.getText().toString().trim();
+                    if (title.isEmpty()) { reopenDay(date); return; }
+                    try {
+                        planService.createTaskOnPlan(title, date);
+                        onPlanChanged(date, 0);
+                    } catch (IllegalArgumentException e) {
+                        onPlanChanged(date, R.string.calendar_past_date);
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, (d, w) -> reopenDay(date))
+                .setOnCancelListener(d -> reopenDay(date))
+                .show();
+    }
+
+    private void removeFromDay(Task task, String date) {
+        if (!planService.isPlanEditable(date)) return;
+        planService.removeTaskFromDate(task.getId(), date);
+        onPlanChanged(date, 0);
+    }
+
+    private void onPlanChanged(String date, int messageRes) {
+        if (!isAdded()) return;
+        DataSync.onDataChanged(requireContext());
+        if (messageRes != 0) {
+            android.widget.Toast.makeText(requireContext(), messageRes, android.widget.Toast.LENGTH_SHORT).show();
+        }
+        reopenDay(date);
+    }
+
+    /** Re-renders the grid and shows the selected day's popup again. */
+    private void reopenDay(String date) {
+        if (!isAdded() || root == null) return;
+        selectedDate = date;
+        render();
+        View anchor = findCell(date);
+        if (anchor != null) root.post(() -> { if (isAdded() && date.equals(selectedDate)) showDayPopup(date, anchor); });
+    }
+
+    private int assignmentError(DailyPlanService.AssignmentResult result) {
+        switch (result) {
+            case ALREADY_ASSIGNED: return R.string.task_already_in_plan;
+            case DATE_IN_PAST: return R.string.calendar_past_date;
+            case AFTER_DEADLINE: return R.string.calendar_after_deadline;
+            case TASK_NOT_OPEN: return R.string.calendar_task_not_open;
+            default: return R.string.error_task_not_found;
+        }
+    }
+
+    private CharSequence pickerLabel(Task task) {
+        if (task.getParentId() == null) return task.getTitle();
+        Task parent = taskService.getTaskById(task.getParentId());
+        return parent == null ? task.getTitle() : parent.getTitle() + " › " + task.getTitle();
     }
 
     private void addSection(LinearLayout box, String title, List<Task> tasks, String date, boolean planned) {
@@ -215,6 +314,15 @@ public class CalendarFragment extends Fragment {
                     : taskService.getTaskStateOn(task, date)), 11, false);
             status.setTextColor(color(R.color.secondary_text));
             row.addView(name, new LinearLayout.LayoutParams(0, -2, 1)); row.addView(status);
+            if (planned && planService.isPlanEditable(date)) {
+                TextView remove = label("✕", 14, false);
+                remove.setTextColor(color(R.color.secondary_text));
+                remove.setGravity(Gravity.CENTER);
+                remove.setContentDescription(getString(R.string.calendar_remove_from_day));
+                remove.setBackgroundResource(android.R.drawable.list_selector_background);
+                remove.setOnClickListener(v -> removeFromDay(task, date));
+                row.addView(remove, new LinearLayout.LayoutParams(dp(40), dp(36)));
+            }
             row.setBackgroundResource(android.R.drawable.list_selector_background);
             row.setOnClickListener(v -> {
                 dismissPopup();

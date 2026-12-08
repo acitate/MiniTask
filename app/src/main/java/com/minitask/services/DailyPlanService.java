@@ -129,6 +129,80 @@ public class DailyPlanService {
         return true;
     }
 
+    /** Outcome of a manual assignment attempt from the calendar. */
+    public enum AssignmentResult {
+        ASSIGNED,
+        ALREADY_ASSIGNED,
+        TASK_NOT_FOUND,
+        /** Past plans are history; they are shown but not edited. */
+        DATE_IN_PAST,
+        /** Only open tasks can be planned; completed and expired tasks cannot. */
+        TASK_NOT_OPEN,
+        /** The task would already be expired on the selected date. */
+        AFTER_DEADLINE
+    }
+
+    /** True when the plan for this date may still be edited (today or later). */
+    public boolean isPlanEditable(@NonNull String planDate) {
+        return planDate.compareTo(getTodayDate()) >= 0;
+    }
+
+    /**
+     * Checks whether a task may be manually assigned to a date without changing it.
+     * Assignment never alters the task's deadline, long-term flag, or hierarchy.
+     */
+    @NonNull
+    public AssignmentResult checkAssignment(@Nullable Task task, @NonNull String planDate) {
+        if (!isValidDateFormat(planDate)) {
+            throw new IllegalArgumentException("Date must be in YYYY-MM-DD format");
+        }
+        if (task == null) return AssignmentResult.TASK_NOT_FOUND;
+        if (!isPlanEditable(planDate)) return AssignmentResult.DATE_IN_PAST;
+        if (taskService.getTaskState(task) != TaskState.OPEN) return AssignmentResult.TASK_NOT_OPEN;
+        if (task.getDueDate() != null && task.getDueDate().compareTo(planDate) < 0) {
+            return AssignmentResult.AFTER_DEADLINE;
+        }
+        if (dailyPlanRepository.isTaskAssignedToDate(task.getId(), planDate)) {
+            return AssignmentResult.ALREADY_ASSIGNED;
+        }
+        return AssignmentResult.ASSIGNED;
+    }
+
+    /** Assigns an existing task to an arbitrary date, enforcing {@link #checkAssignment}. */
+    @NonNull
+    public AssignmentResult assignToDate(int taskId, @NonNull String planDate) {
+        AssignmentResult result = checkAssignment(taskService.getTaskById(taskId), planDate);
+        if (result == AssignmentResult.ASSIGNED) {
+            dailyPlanRepository.createDailyPlanItem(taskId, planDate);
+        }
+        return result;
+    }
+
+    /** Open tasks that can be added to the given date's plan, in stable id order. */
+    @NonNull
+    public List<Task> getAssignableTasks(@NonNull String planDate) {
+        List<Task> result = new ArrayList<>();
+        if (!isPlanEditable(planDate)) return result;
+        for (Task task : taskService.getAllTasks()) {
+            if (checkAssignment(task, planDate) == AssignmentResult.ASSIGNED) result.add(task);
+        }
+        return result;
+    }
+
+    /**
+     * Creates a new task directly on a date's plan. Rejects past dates, which are read-only.
+     */
+    @NonNull
+    public Task createTaskOnPlan(@NonNull String title, @NonNull String planDate) {
+        if (!isValidDateFormat(planDate)) {
+            throw new IllegalArgumentException("Date must be in YYYY-MM-DD format");
+        }
+        if (!isPlanEditable(planDate)) {
+            throw new IllegalArgumentException("Cannot plan tasks on a past date");
+        }
+        return createTaskForDate(title, planDate, null, null);
+    }
+
     /**
      * Removes a task from a specific daily plan.
      * The task itself is not deleted, only the assignment is removed.

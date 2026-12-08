@@ -19,6 +19,13 @@
     <string name="calendar_open">Open</string>
     <string name="calendar_completed">Completed</string>
     <string name="calendar_expired">Expired</string>
+    <string name="calendar_add_task">+ Add task</string>
+    <string name="calendar_add_to_date">Plan for %1$s</string>
+    <string name="calendar_new_task">New task…</string>
+    <string name="calendar_remove_from_day">Remove from this day\'s plan</string>
+    <string name="calendar_past_date">Past plans cannot be changed</string>
+    <string name="calendar_after_deadline">This date is after the task\'s deadline</string>
+    <string name="calendar_task_not_open">Only open tasks can be planned</string>
 
     <!-- Section headers -->
     <string name="section_open_tasks">Open tasks</string>
