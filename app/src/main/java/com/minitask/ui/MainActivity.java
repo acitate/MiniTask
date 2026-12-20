@@ -14,20 +14,17 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.minitask.R;
 import com.minitask.theme.ThemeManager;
-import com.minitask.theme.ThemePreferences;
 import com.minitask.ui.screens.AllTasksFragment;
 import com.minitask.ui.screens.LongTermFragment;
 import com.minitask.ui.screens.TodayFragment;
 import com.minitask.ui.screens.TomorrowFragment;
 import com.minitask.ui.screens.CalendarFragment;
 import com.minitask.notifications.NotificationPreferences;
-import com.minitask.notifications.NotificationSystem;
 import com.minitask.sync.DataSync;
 import com.minitask.widget.TodayTasksWidgetProvider;
 
@@ -46,16 +43,8 @@ public class MainActivity extends AppCompatActivity {
     private ActionBarDrawerToggle drawerToggle;
     private ThemeManager themeManager;
     private int selectedDestination = R.id.nav_today;
-    private NotificationPreferences notificationPreferences;
-    private final androidx.activity.result.ActivityResultLauncher<String> notificationPermission =
-            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-                    granted -> {
-                        if (!granted && notificationPreferences != null && notificationPreferences.anyEnabled()) {
-                            android.widget.Toast.makeText(this, R.string.notifications_permission_denied,
-                                    android.widget.Toast.LENGTH_LONG).show();
-                        }
-                        DataSync.onDataChanged(this);
-                    });
+    private final NotificationPermissionRequester permissionRequester =
+            new NotificationPermissionRequester(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,10 +65,8 @@ public class MainActivity extends AppCompatActivity {
         drawerLayout.addDrawerListener(drawerToggle);
         drawerToggle.syncState();
 
-        setupDrawerThemeControls();
-        setupNotificationSettings();
-        setupCalendarDrawerEntry();
-        setupAddWidgetEntry();
+        setupDrawerEntries();
+        requestNotificationPermissionOnFirstLaunch();
         configureDrawerWidth();
         if (savedInstanceState != null) {
             selectedDestination = savedInstanceState.getInt(
@@ -92,60 +79,48 @@ public class MainActivity extends AppCompatActivity {
         if (selectedDestination == R.id.nav_calendar) selectFragment(R.id.nav_calendar);
     }
 
-    private void setupCalendarDrawerEntry() {
-        android.widget.FrameLayout container = findViewById(R.id.drawer_content_container);
-        android.widget.TextView calendar = new android.widget.TextView(this);
-        calendar.setText(R.string.nav_calendar);
-        calendar.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary_text));
-        calendar.setTextSize(16);
-        calendar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        calendar.setPadding(dp(20), 0, dp(16), 0);
-        calendar.setBackgroundResource(android.R.drawable.list_selector_background);
-        calendar.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_calendar, 0, 0, 0);
-        calendar.setCompoundDrawablePadding(dp(16));
-        container.addView(calendar, new android.widget.FrameLayout.LayoutParams(
+    private void setupDrawerEntries() {
+        addDrawerEntry(R.string.nav_calendar, R.drawable.ic_calendar,
+                () -> selectFragment(R.id.nav_calendar));
+        addDrawerEntry(R.string.action_add_widget, R.drawable.ic_today, this::requestPinWidget);
+        addDrawerEntry(R.string.settings_title, R.drawable.ic_settings,
+                () -> startActivity(new Intent(this, SettingsActivity.class)));
+    }
+
+    private void addDrawerEntry(int textRes, int iconRes, Runnable action) {
+        android.widget.LinearLayout container = findViewById(R.id.drawer_content_container);
+        android.widget.TextView entry = new android.widget.TextView(this);
+        entry.setText(textRes);
+        entry.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary_text));
+        entry.setTextSize(16);
+        entry.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        entry.setPadding(dp(20), 0, dp(16), 0);
+        entry.setBackgroundResource(android.R.drawable.list_selector_background);
+        entry.setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0);
+        entry.setCompoundDrawablePadding(dp(16));
+        container.addView(entry, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
-        calendar.setOnClickListener(v -> {
-            selectFragment(R.id.nav_calendar);
+        entry.setOnClickListener(v -> {
+            action.run();
             drawerLayout.closeDrawer(GravityCompat.START);
         });
     }
 
-    private void setupAddWidgetEntry() {
-        android.widget.FrameLayout container = findViewById(R.id.drawer_content_container);
-        android.widget.TextView addWidget = new android.widget.TextView(this);
-        addWidget.setText(R.string.action_add_widget);
-        addWidget.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary_text));
-        addWidget.setTextSize(16);
-        addWidget.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        addWidget.setPadding(dp(20), 0, dp(16), 0);
-        addWidget.setBackgroundResource(android.R.drawable.list_selector_background);
-        addWidget.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_today, 0, 0, 0);
-        addWidget.setCompoundDrawablePadding(dp(16));
-        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
-        params.topMargin = dp(52);
-        container.addView(addWidget, params);
-        addWidget.setOnClickListener(v -> {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                AppWidgetManager manager = AppWidgetManager.getInstance(this);
-                ComponentName provider = new ComponentName(this, TodayTasksWidgetProvider.class);
-                if (manager.isRequestPinAppWidgetSupported()) {
-                    Intent callback = new Intent(this, TodayTasksWidgetProvider.class);
-                    callback.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-                    PendingIntent result = PendingIntent.getBroadcast(this, 0, callback,
-                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                    manager.requestPinAppWidget(provider, null, result);
-                } else {
-                    android.widget.Toast.makeText(this, R.string.widget_add_from_launcher,
-                            android.widget.Toast.LENGTH_LONG).show();
-                }
-            } else {
-                android.widget.Toast.makeText(this, R.string.widget_add_from_launcher,
-                        android.widget.Toast.LENGTH_LONG).show();
+    private void requestPinWidget() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(this);
+            ComponentName provider = new ComponentName(this, TodayTasksWidgetProvider.class);
+            if (manager.isRequestPinAppWidgetSupported()) {
+                Intent callback = new Intent(this, TodayTasksWidgetProvider.class);
+                callback.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                PendingIntent result = PendingIntent.getBroadcast(this, 0, callback,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                manager.requestPinAppWidget(provider, null, result);
+                return;
             }
-            drawerLayout.closeDrawer(GravityCompat.START);
-        });
+        }
+        android.widget.Toast.makeText(this, R.string.widget_add_from_launcher,
+                android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -179,100 +154,13 @@ public class MainActivity extends AppCompatActivity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private void setupDrawerThemeControls() {
-        SwitchCompat themeSwitch = findViewById(R.id.theme_switch);
-        String mode = themeManager.getMode();
-        boolean systemIsDark = (getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        themeSwitch.setChecked(ThemePreferences.MODE_DARK.equals(mode)
-                || (ThemePreferences.MODE_SYSTEM.equals(mode) && systemIsDark));
-
-        themeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            String newMode = isChecked
-                    ? ThemePreferences.MODE_DARK : ThemePreferences.MODE_LIGHT;
-            themeManager.setMode(newMode);
-            themeManager.apply();
-            recreate();
-        });
-    }
-
-    private void setupNotificationSettings() {
-        notificationPreferences = NotificationPreferences.from(this);
-        SwitchCompat persistent = findViewById(R.id.notify_persistent_switch);
-        SwitchCompat deadline = findViewById(R.id.notify_deadline_switch);
-        SwitchCompat plan = findViewById(R.id.notify_plan_switch);
-        persistent.setChecked(notificationPreferences.isPersistentEnabled());
-        deadline.setChecked(notificationPreferences.isDeadlineEnabled());
-        plan.setChecked(notificationPreferences.isPlanEnabled());
-        updateReminderTimeRows();
-
-        persistent.setOnCheckedChangeListener((v, on) -> {
-            notificationPreferences.setPersistentEnabled(on);
-            onNotificationSettingChanged(on);
-        });
-        deadline.setOnCheckedChangeListener((v, on) -> {
-            notificationPreferences.setDeadlineEnabled(on);
-            onNotificationSettingChanged(on);
-        });
-        plan.setOnCheckedChangeListener((v, on) -> {
-            notificationPreferences.setPlanEnabled(on);
-            onNotificationSettingChanged(on);
-        });
-        findViewById(R.id.notify_deadline_time_row).setOnClickListener(v ->
-                pickReminderTime(notificationPreferences.getDeadlineTime(), minutes -> notificationPreferences.setDeadlineTime(minutes)));
-        findViewById(R.id.notify_plan_time_row).setOnClickListener(v ->
-                pickReminderTime(notificationPreferences.getPlanTime(), minutes -> notificationPreferences.setPlanTime(minutes)));
-
+    private void requestNotificationPermissionOnFirstLaunch() {
         // Ask once on first launch since deadline reminders are on by default.
-        if (notificationPreferences.anyEnabled() && !notificationPreferences.wasPermissionRequested()) {
-            notificationPreferences.setPermissionRequested();
-            requestNotificationPermissionIfNeeded();
+        NotificationPreferences preferences = NotificationPreferences.from(this);
+        if (preferences.anyEnabled() && !preferences.wasPermissionRequested()) {
+            preferences.setPermissionRequested();
+            permissionRequester.requestIfNeeded();
         }
-    }
-
-    private void onNotificationSettingChanged(boolean enabled) {
-        updateReminderTimeRows();
-        if (enabled) requestNotificationPermissionIfNeeded();
-        DataSync.onDataChanged(this);
-    }
-
-    private void requestNotificationPermissionIfNeeded() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
-                && androidx.core.content.ContextCompat.checkSelfPermission(this,
-                android.Manifest.permission.POST_NOTIFICATIONS)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
-        } else if (!NotificationSystem.canPost(this)) {
-            android.widget.Toast.makeText(this, R.string.notifications_permission_denied,
-                    android.widget.Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void updateReminderTimeRows() {
-        View deadlineRow = findViewById(R.id.notify_deadline_time_row);
-        View planRow = findViewById(R.id.notify_plan_time_row);
-        android.widget.TextView deadlineTime = findViewById(R.id.notify_deadline_time);
-        android.widget.TextView planTime = findViewById(R.id.notify_plan_time);
-        deadlineTime.setText(NotificationPreferences.formatTime(notificationPreferences.getDeadlineTime()));
-        planTime.setText(NotificationPreferences.formatTime(notificationPreferences.getPlanTime()));
-        setRowEnabled(deadlineRow, notificationPreferences.isDeadlineEnabled());
-        setRowEnabled(planRow, notificationPreferences.isPlanEnabled());
-    }
-
-    private static void setRowEnabled(View row, boolean enabled) {
-        row.setEnabled(enabled);
-        row.setAlpha(enabled ? 1f : 0.45f);
-    }
-
-    private interface MinutesSetter { void set(int minutesOfDay); }
-
-    private void pickReminderTime(int current, MinutesSetter setter) {
-        new android.app.TimePickerDialog(this, (picker, hour, minute) -> {
-            setter.set(hour * 60 + minute);
-            updateReminderTimeRows();
-            DataSync.onDataChanged(this);
-        }, current / 60, current % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
     }
 
     private void configureDrawerWidth() {

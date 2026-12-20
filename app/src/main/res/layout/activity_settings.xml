@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/header_background"
+        android:elevation="0dp"
+        app:title="@string/settings_title"
+        app:titleTextColor="?attr/colorOnSurface"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:navigationContentDescription="@string/cd_navigate_up" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/content_background"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Notifications -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:text="@string/notifications_title" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/notify_persistent_switch"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/notifications_persistent" />
+
+                <View style="@style/SettingsDivider" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/notify_deadline_switch"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/notifications_deadlines" />
+
+                <LinearLayout
+                    android:id="@+id/notify_deadline_time_row"
+                    style="@style/SettingsRow">
+
+                    <TextView
+                        style="@style/SettingsRowLabel"
+                        android:text="@string/notifications_deadline_time" />
+
+                    <TextView
+                        android:id="@+id/notify_deadline_time"
+                        style="@style/SettingsRowValue" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/notify_plan_switch"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/notifications_plan" />
+
+                <LinearLayout
+                    android:id="@+id/notify_plan_time_row"
+                    style="@style/SettingsRow">
+
+                    <TextView
+                        style="@style/SettingsRowLabel"
+                        android:text="@string/notifications_plan_time" />
+
+                    <TextView
+                        android:id="@+id/notify_plan_time"
+                        style="@style/SettingsRowValue" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Theme -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:layout_marginTop="@dimen/task_group_spacing"
+                android:text="@string/theme_title" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/theme_switch"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/theme_dark_mode" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

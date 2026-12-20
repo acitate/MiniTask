@@ -82,6 +82,9 @@
     <string name="section_subtasks">Subtasks</string>
     <string name="section_add_to_plan">Daily planning</string>
 
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+
     <!-- Theme -->
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -104,6 +107,7 @@
 
     <!-- Content descriptions -->
     <string name="cd_nav_drawer">Navigation drawer</string>
+    <string name="cd_navigate_up">Navigate up</string>
     <string name="cd_task_checkbox">Task completion checkbox</string>
     <string name="cd_expand_subtasks">Expand or collapse subtasks</string>
     <string name="cd_expand_group">Expand or collapse group</string>

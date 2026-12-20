@@ -34,6 +34,20 @@ public class ThemePreferences {
     }
 
     /**
+     * Whether the dark-mode switch should appear on for the given stored mode.
+     * In system mode it mirrors whatever the system is currently showing.
+     */
+    public static boolean isDarkSelected(@NonNull String mode, boolean systemIsDark) {
+        return MODE_DARK.equals(mode) || (!MODE_LIGHT.equals(mode) && systemIsDark);
+    }
+
+    /** The mode stored when the user flips the dark-mode switch. */
+    @NonNull
+    public static String modeForDarkSwitch(boolean dark) {
+        return dark ? MODE_DARK : MODE_LIGHT;
+    }
+
+    /**
      * Applies the stored theme mode to the AppCompatDelegate.
      */
     public void apply() {
