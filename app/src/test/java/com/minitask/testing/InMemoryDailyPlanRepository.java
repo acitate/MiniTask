@@ -65,6 +65,25 @@ public class InMemoryDailyPlanRepository extends DailyPlanRepository {
     }
 
     @Override
+    public boolean reorderDailyPlan(String planDate, List<Integer> taskIds) {
+        List<DailyPlanItem> items = getDailyPlanItemsForDate(planDate);
+        if (items.size() != taskIds.size()) return false;
+        for (DailyPlanItem item : items) {
+            if (!taskIds.contains(item.getTaskId())) return false;
+        }
+        List<DailyPlanItem> reordered = new ArrayList<>();
+        for (int i = 0; i < taskIds.size(); i++) {
+            for (DailyPlanItem item : items) {
+                if (item.getTaskId() == taskIds.get(i)) {
+                    reordered.add(new DailyPlanItem(item.getId(), item.getTaskId(), planDate, i));
+                }
+            }
+        }
+        byDate.put(planDate, reordered);
+        return true;
+    }
+
+    @Override
     public List<String> getAllPlanDates() {
         return new ArrayList<>(byDate.keySet());
     }

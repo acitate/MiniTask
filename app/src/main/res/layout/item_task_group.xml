@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A card holding one titled group of tasks, used by the All screen. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/task_group_spacing"
+    android:background="@drawable/bg_task_sections"
+    android:orientation="vertical"
+    android:clipToOutline="true">
+
+    <include layout="@layout/view_task_state_sections" />
+
+</LinearLayout>

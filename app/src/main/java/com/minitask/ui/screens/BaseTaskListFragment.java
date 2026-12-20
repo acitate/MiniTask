@@ -4,8 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -13,7 +11,6 @@ import android.animation.AnimatorListenerAdapter;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.ItemTouchHelper;
 
@@ -43,22 +40,11 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
     protected TaskService taskService;
     protected DailyPlanService dailyPlanService;
 
-    private TaskAdapter openAdapter;
-    private TaskAdapter completedAdapter;
+    private TaskStateSections primarySections;
+    private View primaryCard;
     private TextView emptyView;
-    private TextView openHeader;
-    private View completedSeparator;
-    private View completedHeaderContainer;
-    private ImageButton completedToggleButton;
-    private RecyclerView completedRecycler;
-    private TaskAdapter expiredAdapter;
-    private View expiredSeparator;
-    private View expiredHeaderContainer;
-    private ImageButton expiredToggleButton;
-    private RecyclerView expiredRecycler;
+    private ViewGroup groupsContainer;
 
-    protected boolean completedExpanded = true;
-    protected boolean expiredExpanded = true;
     protected final Set<Integer> expandedIds = new HashSet<>();
 
     @Nullable
@@ -79,45 +65,17 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         dailyPlanService = new DailyPlanService(dailyPlanRepository, taskService);
 
         emptyView = view.findViewById(R.id.empty_view);
-        openHeader = view.findViewById(R.id.section_header_open);
-        completedSeparator = view.findViewById(R.id.completed_separator);
-        completedHeaderContainer = view.findViewById(R.id.completed_header_container);
-        completedToggleButton = view.findViewById(R.id.completed_toggle_button);
-        completedRecycler = view.findViewById(R.id.completed_tasks_recycler);
-        expiredSeparator = view.findViewById(R.id.expired_separator);
-        expiredHeaderContainer = view.findViewById(R.id.expired_header_container);
-        expiredToggleButton = view.findViewById(R.id.expired_toggle_button);
-        expiredRecycler = view.findViewById(R.id.expired_tasks_recycler);
-
-        RecyclerView openRecycler = view.findViewById(R.id.open_tasks_recycler);
-        openRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        completedRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        expiredRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-
-        openAdapter = new TaskAdapter(this);
-        completedAdapter = new TaskAdapter(this);
-        expiredAdapter = new TaskAdapter(this);
-        openRecycler.setAdapter(openAdapter);
-        completedRecycler.setAdapter(completedAdapter);
-        expiredRecycler.setAdapter(expiredAdapter);
+        primaryCard = view.findViewById(R.id.task_sections_container);
+        groupsContainer = view.findViewById(R.id.task_groups_container);
+        primarySections = new TaskStateSections(
+                view.findViewById(R.id.primary_sections), this, this::loadTasks);
         if (getDailyPlanDate() != null) {
-            attachReordering(openRecycler, openAdapter);
-            attachReordering(completedRecycler, completedAdapter);
-            attachReordering(expiredRecycler, expiredAdapter);
+            attachReordering(primarySections.getOpenRecycler(), primarySections.getOpenAdapter());
+            attachReordering(primarySections.getCompletedRecycler(),
+                    primarySections.getCompletedAdapter());
+            attachReordering(primarySections.getExpiredRecycler(),
+                    primarySections.getExpiredAdapter());
         }
-
-        completedHeaderContainer.setOnClickListener(v -> {
-            completedExpanded = !completedExpanded;
-            completedToggleButton.setImageResource(
-                    completedExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
-            loadTasks();
-        });
-        expiredHeaderContainer.setOnClickListener(v -> {
-            expiredExpanded = !expiredExpanded;
-            expiredToggleButton.setImageResource(
-                    expiredExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
-            loadTasks();
-        });
 
         FloatingActionButton fab = view.findViewById(R.id.fab_add_task);
         fab.setOnClickListener(v -> onCreateAction());
@@ -184,11 +142,22 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
     protected abstract void onCreateAction();
 
     protected void loadTasks() {
-        List<Task> tasks = loadTasksFromSource();
+        boolean hasAny = renderTasks();
+        emptyView.setVisibility(hasAny ? View.GONE : View.VISIBLE);
+        DataSync.onDataChanged(requireContext());
+    }
+
+    /**
+     * Renders the screen's tasks. By default, the tasks from {@link #loadTasksFromSource()}
+     * are split by state into the primary card.
+     *
+     * @return true when at least one task is shown
+     */
+    protected boolean renderTasks() {
         List<Task> open = new ArrayList<>();
         List<Task> completed = new ArrayList<>();
         List<Task> expired = new ArrayList<>();
-        for (Task task : tasks) {
+        for (Task task : loadTasksFromSource()) {
             TaskState state = getDailyPlanDate() == null
                     ? taskService.getTaskState(task)
                     : dailyPlanService.getAssignmentState(task, getDailyPlanDate());
@@ -200,32 +169,30 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
                 open.add(task);
             }
         }
+        return primarySections.bind(open, completed, expired, supportsHierarchy(), expandedIds);
+    }
 
-        if (supportsHierarchy()) {
-            openAdapter.submitHierarchy(open, expandedIds, TaskState.OPEN);
-            completedAdapter.submitHierarchy(completed, expandedIds, TaskState.COMPLETED);
-            expiredAdapter.submitHierarchy(expired, expandedIds, TaskState.EXPIRED);
-        } else {
-            openAdapter.submitFlatList(open, TaskState.OPEN);
-            completedAdapter.submitFlatList(completed, TaskState.COMPLETED);
-            expiredAdapter.submitFlatList(expired, TaskState.EXPIRED);
-        }
+    /** Shows or hides the primary card's state sections, but not its empty-state text. */
+    protected void setPrimarySectionsVisible(boolean visible) {
+        primarySections.getRoot().setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
 
-        boolean hasOpen = !open.isEmpty();
-        boolean hasCompleted = !completed.isEmpty();
-        boolean hasExpired = !expired.isEmpty();
-        boolean hasAny = hasOpen || hasCompleted || hasExpired;
+    /** Shows or hides the primary card itself, including the empty-state text. */
+    protected void setPrimaryCardVisible(boolean visible) {
+        primaryCard.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
 
-        emptyView.setVisibility(hasAny ? View.GONE : View.VISIBLE);
-        openHeader.setVisibility(hasOpen ? View.VISIBLE : View.GONE);
-        boolean showCompleted = hasCompleted && completedExpanded;
-        completedRecycler.setVisibility(showCompleted ? View.VISIBLE : View.GONE);
-        completedSeparator.setVisibility(hasOpen && hasCompleted ? View.VISIBLE : View.GONE);
-        completedHeaderContainer.setVisibility(hasAny && hasCompleted ? View.VISIBLE : View.GONE);
-        expiredRecycler.setVisibility(hasExpired && expiredExpanded ? View.VISIBLE : View.GONE);
-        expiredHeaderContainer.setVisibility(hasExpired ? View.VISIBLE : View.GONE);
-        expiredSeparator.setVisibility(hasExpired && (hasOpen || hasCompleted) ? View.VISIBLE : View.GONE);
-        DataSync.onDataChanged(requireContext());
+    /** Container below the primary card for screens that render extra titled groups. */
+    @NonNull
+    protected ViewGroup getGroupsContainer() {
+        return groupsContainer;
+    }
+
+    /** Creates a titled group card whose task rows report to this fragment. */
+    @NonNull
+    TaskStateSections createGroupSections(@NonNull LayoutInflater inflater) {
+        View card = inflater.inflate(R.layout.item_task_group, groupsContainer, false);
+        return new TaskStateSections(card, this, this::loadTasks);
     }
 
     @Override
@@ -303,9 +270,9 @@ public abstract class BaseTaskListFragment extends Fragment implements TaskAdapt
         String date = getDailyPlanDate();
         if (date == null) return;
         List<Integer> ids = new ArrayList<>();
-        for (Task task : openAdapter.getTasks()) ids.add(task.getId());
-        for (Task task : completedAdapter.getTasks()) ids.add(task.getId());
-        for (Task task : expiredAdapter.getTasks()) ids.add(task.getId());
+        for (Task task : primarySections.getOpenAdapter().getTasks()) ids.add(task.getId());
+        for (Task task : primarySections.getCompletedAdapter().getTasks()) ids.add(task.getId());
+        for (Task task : primarySections.getExpiredAdapter().getTasks()) ids.add(task.getId());
         dailyPlanService.reorderTasksInDate(date, ids);
     }
 

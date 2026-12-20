@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vertical gap between task group cards on the All screen. -->
+    <dimen name="task_group_spacing">16dp</dimen>
+</resources>
