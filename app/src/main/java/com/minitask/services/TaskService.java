@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import com.minitask.database.TaskRepository;
 import com.minitask.models.Task;
 import com.minitask.models.TaskState;
+import com.minitask.models.TaskStateChange;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -233,6 +234,12 @@ public class TaskService {
      */
     public List<Task> getAllTasks() {
         return taskRepository.getAllTasks();
+    }
+
+    /** Every recorded completion change, oldest first. */
+    @NonNull
+    public List<TaskStateChange> getStateHistory() {
+        return taskRepository.getStateHistory();
     }
 
     /**

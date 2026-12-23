@@ -84,6 +84,18 @@ public class InMemoryDailyPlanRepository extends DailyPlanRepository {
     }
 
     @Override
+    public List<DailyPlanItem> getDailyPlanItemsBetween(String fromDate, String toDate) {
+        List<DailyPlanItem> result = new ArrayList<>();
+        for (Map.Entry<String, List<DailyPlanItem>> entry : byDate.entrySet()) {
+            String date = entry.getKey();
+            if (date.compareTo(fromDate) >= 0 && date.compareTo(toDate) <= 0) {
+                result.addAll(entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    @Override
     public List<String> getAllPlanDates() {
         return new ArrayList<>(byDate.keySet());
     }

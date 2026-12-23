@@ -128,6 +128,24 @@ public class DailyPlanRepository {
         return dailyPlanItemsFromCursor(cursor);
     }
 
+    /** Retrieves plan items dated within {@code [fromDate, toDate]}, ordered by date then position. */
+    @NonNull
+    public List<DailyPlanItem> getDailyPlanItemsBetween(@NonNull String fromDate,
+                                                        @NonNull String toDate) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        Cursor cursor = db.query(
+                DatabaseHelper.TABLE_DAILY_PLAN_ITEMS,
+                null,
+                DatabaseHelper.COLUMN_PLAN_DATE + " >= ? AND " + DatabaseHelper.COLUMN_PLAN_DATE + " <= ?",
+                new String[]{fromDate, toDate},
+                null,
+                null,
+                DatabaseHelper.COLUMN_PLAN_DATE + " ASC, " + DatabaseHelper.COLUMN_POSITION + " ASC, "
+                        + DatabaseHelper.COLUMN_ITEM_ID + " ASC"
+        );
+        return dailyPlanItemsFromCursor(cursor);
+    }
+
     /**
      * Removes a task from a specific daily plan.
      * 

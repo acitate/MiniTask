@@ -289,6 +289,12 @@ public class DailyPlanService {
         return dailyPlanRepository.isTaskAssignedToDate(taskId, planDate);
     }
 
+    /** Plan items dated within {@code [fromDate, toDate]}, ordered by date then position. */
+    @NonNull
+    public List<DailyPlanItem> getPlanItemsBetween(@NonNull String fromDate, @NonNull String toDate) {
+        return dailyPlanRepository.getDailyPlanItemsBetween(fromDate, toDate);
+    }
+
     /**
      * Gets all dates that have daily plans.
      * 

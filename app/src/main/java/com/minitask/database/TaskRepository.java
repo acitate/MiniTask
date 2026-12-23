@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.minitask.models.Task;
+import com.minitask.models.TaskStateChange;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -341,6 +342,28 @@ public class TaskRepository {
         } finally {
             cursor.close();
         }
+    }
+
+    /** Returns every recorded completion change, oldest first. */
+    @NonNull
+    public List<TaskStateChange> getStateHistory() {
+        Cursor cursor = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT " + DatabaseHelper.COLUMN_HISTORY_TASK_ID + ", "
+                        + DatabaseHelper.COLUMN_HISTORY_COMPLETED + ", "
+                        + DatabaseHelper.COLUMN_HISTORY_CHANGED_AT + " FROM "
+                        + DatabaseHelper.TABLE_TASK_STATE_HISTORY + " ORDER BY "
+                        + DatabaseHelper.COLUMN_HISTORY_CHANGED_AT + " ASC, "
+                        + DatabaseHelper.COLUMN_HISTORY_ID + " ASC", null);
+        List<TaskStateChange> changes = new ArrayList<>();
+        try {
+            while (cursor.moveToNext()) {
+                changes.add(new TaskStateChange(cursor.getInt(0), cursor.getInt(1) == 1,
+                        cursor.getString(2)));
+            }
+        } finally {
+            cursor.close();
+        }
+        return changes;
     }
 
     /**

@@ -85,6 +85,59 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
 
+    <!-- Statistics -->
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_range_week">7 days</string>
+    <string name="statistics_range_month">30 days</string>
+    <string name="statistics_range_quarter">90 days</string>
+    <string name="statistics_range_all">All time</string>
+    <string name="statistics_range_custom">Custom</string>
+    <string name="statistics_range_picker_title">Select a date range</string>
+    <string name="statistics_no_value">—</string>
+    <string name="statistics_section_overview">Overview</string>
+    <string name="statistics_section_consistency">Consistency</string>
+    <string name="statistics_section_plan">Plan adherence</string>
+    <string name="statistics_section_trends">Trends</string>
+    <plurals name="statistics_tasks_created">
+        <item quantity="one">%d task created</item>
+        <item quantity="other">%d tasks created</item>
+    </plurals>
+    <string name="statistics_overview_breakdown">%1$d completed · %2$d open · %3$d expired</string>
+    <string name="statistics_overview_daily">Daily tasks</string>
+    <string name="statistics_overview_long_term">Long-term tasks</string>
+    <string name="statistics_overview_subtasks">Subtasks</string>
+    <string name="statistics_current_streak">Current streak</string>
+    <string name="statistics_longest_streak">Longest streak</string>
+    <string name="statistics_active_days">Active days</string>
+    <string name="statistics_fraction">%1$d / %2$d</string>
+    <string name="statistics_heatmap_caption">Tasks completed per day</string>
+    <string name="cd_statistics_heatmap">Completion heatmap: %1$d active days out of %2$d</string>
+    <string name="statistics_plan_rate">Plan completion</string>
+    <string name="statistics_perfect_days">Perfect days</string>
+    <string name="statistics_plan_finished">Finished on the planned day</string>
+    <string name="statistics_avg_planned">Planned per day</string>
+    <string name="statistics_avg_finished">Finished per day</string>
+    <string name="statistics_most_postponed">Most postponed</string>
+    <string name="statistics_no_postponed">No task was planned on more than one day</string>
+    <plurals name="statistics_times_planned">
+        <item quantity="one">Planned %d time</item>
+        <item quantity="other">Planned %d times</item>
+    </plurals>
+    <string name="statistics_plan_empty">No finished daily plans in this range. Today\'s plan counts once the day is over.</string>
+    <string name="statistics_created_vs_completed">Created vs. completed</string>
+    <string name="statistics_legend_created">Created</string>
+    <string name="statistics_legend_completed">Completed</string>
+    <string name="cd_statistics_created_vs_completed">Bar chart: %1$d tasks created and %2$d completed in this range</string>
+    <string name="statistics_median_daily">Median time to complete (daily)</string>
+    <string name="statistics_median_long_term">Median time to complete (long-term)</string>
+    <plurals name="statistics_days">
+        <item quantity="one">%s day</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <string name="statistics_by_weekday">Tasks completed by weekday</string>
+    <string name="cd_statistics_by_weekday">Bar chart: most tasks are completed on %1$s</string>
+    <string name="statistics_trends_empty">No activity in this range yet</string>
+
     <!-- Theme -->
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

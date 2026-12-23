@@ -82,6 +82,8 @@ public class MainActivity extends AppCompatActivity {
     private void setupDrawerEntries() {
         addDrawerEntry(R.string.nav_calendar, R.drawable.ic_calendar,
                 () -> selectFragment(R.id.nav_calendar));
+        addDrawerEntry(R.string.statistics_title, R.drawable.ic_statistics,
+                () -> startActivity(new Intent(this, StatisticsActivity.class)));
         addDrawerEntry(R.string.action_add_widget, R.drawable.ic_today, this::requestPinWidget);
         addDrawerEntry(R.string.settings_title, R.drawable.ic_settings,
                 () -> startActivity(new Intent(this, SettingsActivity.class)));

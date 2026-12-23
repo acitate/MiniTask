@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/header_background"
+        android:elevation="0dp"
+        app:title="@string/statistics_title"
+        app:titleTextColor="?attr/colorOnSurface"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:navigationContentDescription="@string/cd_navigate_up" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/content_background"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Range selector -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/range_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/range_week"
+                        style="@style/StatisticsRangeButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/statistics_range_week" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/range_month"
+                        style="@style/StatisticsRangeButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/statistics_range_month" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/range_quarter"
+                        style="@style/StatisticsRangeButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/statistics_range_quarter" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/range_all"
+                        style="@style/StatisticsRangeButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/statistics_range_all" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/range_custom"
+                        style="@style/StatisticsRangeButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/statistics_range_custom" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/range_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/secondary_text"
+                android:textSize="13sp" />
+
+            <!-- Overview -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:text="@string/statistics_section_overview" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/overview_progress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:max="100"
+                            app:indicatorColor="@color/accent"
+                            app:indicatorSize="76dp"
+                            app:trackColor="@color/separator"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="8dp" />
+
+                        <TextView
+                            android:id="@+id/overview_percent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/overview_total"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/overview_breakdown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/secondary_text"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <include
+                    android:id="@+id/row_daily"
+                    layout="@layout/view_stat_row" />
+
+                <include
+                    android:id="@+id/row_long_term"
+                    layout="@layout/view_stat_row" />
+
+                <include
+                    android:id="@+id/row_subtasks"
+                    layout="@layout/view_stat_row" />
+            </LinearLayout>
+
+            <!-- Consistency -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:layout_marginTop="24dp"
+                android:text="@string/statistics_section_consistency" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/tile_current_streak"
+                        layout="@layout/view_stat_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/tile_longest_streak"
+                        layout="@layout/view_stat_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/tile_active_days"
+                        layout="@layout/view_stat_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <TextView
+                    style="@style/StatisticsCaption"
+                    android:text="@string/statistics_heatmap_caption" />
+
+                <com.minitask.ui.statistics.HeatmapView
+                    android:id="@+id/heatmap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="16dp" />
+            </LinearLayout>
+
+            <!-- Plan adherence -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:layout_marginTop="24dp"
+                android:text="@string/statistics_section_plan" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    android:id="@+id/plan_empty"
+                    style="@style/StatisticsEmptyText"
+                    android:text="@string/statistics_plan_empty"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/plan_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/tile_plan_rate"
+                            layout="@layout/view_stat_tile"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/tile_perfect_days"
+                            layout="@layout/view_stat_tile"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <include
+                        android:id="@+id/row_plan_finished"
+                        layout="@layout/view_stat_row" />
+
+                    <include
+                        android:id="@+id/row_avg_planned"
+                        layout="@layout/view_stat_row" />
+
+                    <include
+                        android:id="@+id/row_avg_finished"
+                        layout="@layout/view_stat_row" />
+
+                    <View style="@style/SettingsDivider" />
+
+                    <TextView
+                        style="@style/StatisticsCaption"
+                        android:text="@string/statistics_most_postponed" />
+
+                    <LinearLayout
+                        android:id="@+id/postponed_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Trends -->
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:layout_marginTop="24dp"
+                android:text="@string/statistics_section_trends" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    android:id="@+id/trends_empty"
+                    style="@style/StatisticsEmptyText"
+                    android:text="@string/statistics_trends_empty"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/trends_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/StatisticsCaption"
+                        android:text="@string/statistics_created_vs_completed" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/StatisticsLegend"
+                            android:drawableTint="@color/secondary_text"
+                            android:text="@string/statistics_legend_created" />
+
+                        <TextView
+                            style="@style/StatisticsLegend"
+                            android:drawableTint="@color/accent"
+                            android:text="@string/statistics_legend_completed" />
+                    </LinearLayout>
+
+                    <com.minitask.ui.statistics.BarChartView
+                        android:id="@+id/chart_created_completed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp" />
+
+                    <View style="@style/SettingsDivider" />
+
+                    <include
+                        android:id="@+id/row_median_daily"
+                        layout="@layout/view_stat_row" />
+
+                    <include
+                        android:id="@+id/row_median_long_term"
+                        layout="@layout/view_stat_row" />
+
+                    <View style="@style/SettingsDivider" />
+
+                    <TextView
+                        style="@style/StatisticsCaption"
+                        android:text="@string/statistics_by_weekday" />
+
+                    <com.minitask.ui.statistics.BarChartView
+                        android:id="@+id/chart_weekdays"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>
