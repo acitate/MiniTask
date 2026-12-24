@@ -19,6 +19,7 @@ public class TaskValidator {
     
     static {
         DATE_FORMAT.setTimeZone(TimeZone.getTimeZone("UTC"));
+        DATE_FORMAT.setLenient(false);
     }
 
     /**

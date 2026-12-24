@@ -65,7 +65,8 @@ public class TaskValidatorTest {
     public void testValidateTaskData() {
         // Should not throw exception for valid data
         TaskValidator.validateTaskData("Valid Task", null, null, mockTaskService);
-        TaskValidator.validateTaskData("Valid Task", 1, "2024-12-31", mockTaskService);
+        Task parent = mockTaskService.createTask("Parent", null, null, null, false);
+        TaskValidator.validateTaskData("Valid Task", parent.getId(), "2024-12-31", mockTaskService);
     }
 
     @Test(expected = IllegalArgumentException.class)
